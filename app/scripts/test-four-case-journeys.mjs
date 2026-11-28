@@ -110,6 +110,29 @@ try{
     if(roundtrip!==scenario)throw Error(`${expected[preset]} original English case was not restored`);
     checks.push(`${expected[preset]}: ES/EN four phases, three decisions, four audiences, locale roundtrip`);
   }
+  // Dedicated product climate exercise, preserving the original four case selectors.
+  await page.locator('.workflow-button').nth(0).click();
+  await page.getByTestId('product-climate-preset').click();
+  for(const lang of [0,1]){
+    await page.locator('.language-switch button').nth(lang).click();
+    for(let phase=0;phase<4;phase++){
+      await page.locator('.workflow-button').nth(phase).click();
+      await page.locator('.cy-stage').waitFor();
+      const text=await page.locator('.cy-stage').innerText();
+      if(/\bNaN\b|\bundefined\b|\bInfinity\b/.test(text))throw Error('Product climate exercise invalid output');
+      if(phase===1&&(await page.locator('.cy-results article').count())!==3)
+        throw Error('Product climate exercise does not show three alternatives');
+    }
+    const productSelects=page.locator('.cy-choices select');
+    for(const option of options)for(const audience of audiences){
+      await productSelects.nth(0).selectOption(option);
+      await productSelects.nth(1).selectOption(audience);
+      const text=await page.locator('.cy-output').innerText();
+      if(!text.includes(lang===0?'Model-based answer':'Respuesta del análisis'))
+        throw Error('Product climate exercise missing audience answer');
+    }
+  }
+  checks.push('Product climate resilience: ES/EN four phases, three decisions, four audiences');
   // Also walk the standard DEMO-60 in both languages across all four phases.
   await page.locator('.case-mode-switch button').first().click();
   for(const lang of [0,1]){
@@ -122,7 +145,7 @@ try{
     }
   }
   if(errors.length)throw new Error(`Browser errors:\n${errors.join('\n')}`);
-  console.log(JSON.stringify({base,checks,combinations:expected.length*options.length*audiences.length*2,errors},null,2));
+  console.log(JSON.stringify({base,checks,combinations:(expected.length+1)*options.length*audiences.length*2,errors},null,2));
   await context.close();
 }finally{
   await browser.close();
