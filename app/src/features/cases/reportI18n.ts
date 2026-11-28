@@ -30,6 +30,7 @@ export function localizeCaseDiagnostic(input:string,locale:'es'|'en'):string{
     .replaceAll('inventoryMethod:', 'método de inventario:')
     .replaceAll('allocationRule:', 'regla de asignación:')
     .replaceAll('factorSourceVersion:', 'versión de los factores:')
+    .replace('Recovery deadline must be identical across all alternatives','El plazo objetivo de recuperación debe ser idéntico para todas las alternativas')
     .replace('missing traceable review for baseline and alternative','falta revisión trazable para referencia y alternativa')
     .replace('Scope, technical, method and reviewer gates are not all confirmed',
       'No están confirmadas las cuatro declaraciones de alcance, viabilidad técnica, método y revisión')
