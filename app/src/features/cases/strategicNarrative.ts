@@ -416,7 +416,7 @@ export function strategicDecisionAnswer(
   const cost=measure(c,'expectedCost');
   const unit=data.kind==='climate'?(es?'horas':'hours'):
     data.kind==='wildfire'?(es?'minutos':'minutes'):(es?'días':'days');
-  const subject={
+  const subject=!data.id.startsWith('SYNTH-')?(es?'el servicio analizado':'the assessed service'):{
     ecodesign:es?'el componente':'the component',
     climate:es?'el servicio de apoyo en tierra':'ground-support operations',
     saf:es?'el suministro de combustible':'fuel supply',
