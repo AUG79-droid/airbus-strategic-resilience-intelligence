@@ -2,7 +2,7 @@ import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { downloadText, downloadBytes } from '../export/download';
 import type { Locale, ViewId } from '../../app/types';
 import {
-  comparisons, createCase, displayOptionName, templateInfo,
+  comparisons, createCase, displayOptionName, templateInfo, wildfireQuality, wildfireQualityText, WILDFIRE_QUALITY,
   type StrategicCase, type CaseKind, type EvidenceItem, type Audience,
   type OptionComparison
 } from './model';
@@ -103,6 +103,7 @@ export function reportText(data:StrategicCase,chosen:OptionComparison,a:Audience
       :''}${r.coordinatedStress?(r.coordinatedStress.coverage==='none'
         ?` | ${es?'SIN RANGO de estrés':'NO stress range'} (0/4 ${es?'válidos':'valid'})`
         :` | ${es?'rango Δ simultáneo':'coordinated Δ range'} [${present(r.coordinatedStress.minDelta,locale)}, ${present(r.coordinatedStress.maxDelta,locale)}] (${r.coordinatedStress.validScenarios}/4 ${es?'válidos':'valid'})${r.coordinatedStress.coverage==='partial'?(es?' · COBERTURA INCOMPLETA, no es una cota de riesgo':' · INCOMPLETE COVERAGE, not a risk bound'):''}`):''}`),
+    ...(data.kind==='wildfire'?[wildfireQualityText(data,chosen.option,locale)]:[]),
     `${es?'Prueba de variación individual de parámetros':'One-at-a-time input test'}: ±${data.robustnessPercent} %. ${es?'Cada entrada se modifica por separado; no es un intervalo de confianza.':'Each input is changed separately; not a confidence interval.'}`,
     `${es?'Prueba de escenarios simultáneos':'Coordinated stress test'}: 4 ${es?'combinaciones extremas de entradas de referencia y alternativa':'extreme reference/option input combinations'}, ±${data.robustnessPercent} %. ${es?'Rango determinista, no probabilidad ni intervalo de confianza.':'Deterministic bound, not a probability or confidence interval.'}`,
     '',es?'## Controles y aplicabilidad':'## Universal controls and applicability',
@@ -232,7 +233,7 @@ export function CaseJourney({locale,view,data,setData}:Props){
   const reference=referenceNarrative(data,selectedAudience,locale);
   const baselineOutcomes=referenceRows(data,locale);
   const baselineExerciseComplete=data.hypothetical&&data.evidence.some(e=>e.id.startsWith('SIM-'))&&
-    Object.values(data.gates).every(Boolean)&&baselineOutcomes.filter(row=>row.state!=='excluded').every(row=>row.state==='calculated');
+    Object.values(data.gates).every(Boolean)&&baselineOutcomes.filter(row=>row.state!=='excluded').every(row=>row.state==='calculated')&&wildfireQuality(data,data.options[0]).every(row=>row.reviewed);
   const strategic=active?strategicMessage(data,active,selectedAudience,locale):null;
   const deepDive=active?strategicInsights(data,active,selectedAudience,locale):[];
   // An exercise can be COMPLETE as a simulation without being validated
@@ -415,6 +416,27 @@ export function CaseJourney({locale,view,data,setData}:Props){
         </div>)}</div>
       </section>
       <UniversalControls locale={locale} data={data} setData={setData}/>
+      {data.kind==='wildfire'&&<section className="cy-panel" data-testid="wildfire-quality">
+        <h3>{t('Calidad de alerta y comunicaciones','Alert quality and communications')}</h3>
+        <p>{t('Introduce valores del mismo ejercicio, periodo y criterio de alerta. Son hipótesis o mediciones declaradas por el usuario, no resultados calculados ni aprobaciones. Una alerta más rápida no demuestra una respuesta más fiable.','Enter values for the same exercise, period and alert criteria. These are user-declared assumptions or measurements, not computed results or approvals. A faster alert does not establish a more reliable response.')}</p>
+        {data.options.map(option=><div className="cy-option-definition" key={option.id}>
+          <h4>{displayOptionName(option,locale)}</h4>
+          {WILDFIRE_QUALITY.map(def=>{
+            const measure=option.measures[def.id];
+            const patch=(value:number|null,evidenceId:string)=>setData(current=>({...current,options:current.options.map(o=>o.id===option.id?{...o,measures:{...o.measures,[def.id]:{value,evidenceId}}}:o)}));
+            return <div key={def.id} className="cy-fields">
+              <label className="cy-field"><span>{def.label[locale]} {def.unit}</span>
+                <input type="number" min="0" max={def.max} step="any" value={measure?.value??''}
+                  onChange={e=>{const value=fValue(e.target.value);if(value===null||(value>=0&&value<=def.max))patch(value,measure?.evidenceId??'');}}/></label>
+              <label className="cy-field"><span>{t('Evidencia de origen','Source evidence')}</span>
+                <select value={measure?.evidenceId??''} onChange={e=>patch(measure?.value??null,e.target.value)}>
+                  <option value="">{t('Sin evidencia vinculada','No linked evidence')}</option>
+                  {data.evidence.map(e=><option key={e.id} value={e.id}>{e.title||e.id}</option>)}
+                </select></label>
+            </div>;
+          })}
+        </div>)}
+      </section>}
       <DependencyRoutes locale={locale} data={data} setData={setData}/>
       <RepairCapacity locale={locale} data={data} setData={setData}/>
       <EnvironmentalMethod locale={locale} data={data} setData={setData}/>
@@ -660,6 +682,7 @@ export function CaseJourney({locale,view,data,setData}:Props){
               <p>{strategic.quantifiedFinding}</p>
             </div>
             <p className="cy-strategic-sustainability">{strategic.sustainabilityLink}</p>
+            {data.kind==='wildfire'&&<p className="cy-help">{wildfireQualityText(data,active.option,locale)}</p>}
             <div className="cy-strategic-decision">
               <p className="cy-strategic-question">{strategic.decisionQuestion}</p>
               <div className="cy-strategic-answer">
