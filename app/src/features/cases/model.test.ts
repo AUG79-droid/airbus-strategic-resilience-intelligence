@@ -334,3 +334,19 @@ describe('Create your own strategic case', () => {
     expect(()=>validateCaseImport(d)).toThrow();
   });
 });
+
+
+describe('Pilot readiness: comparable deadlines',()=>{
+  it('blocks deadline comparisons and measured claims if any alternative uses a different deadline',()=>{
+    const c=fromPreset('climate');
+    c.options[2].parameterValues.recoveryTarget.value=48;
+    for(const result of comparisons(c)){
+      expect(result.verdict).toBe('incomplete');
+      expect(result.rows.find(r=>r.metric.id==='deadlineAttainment')?.issue).toBe('missing');
+      expect(result.canDescribeAsMeasured).toBe(false);
+      expect(result.missing).toContain('Recovery deadline must be identical across all alternatives');
+    }
+    c.options[2].parameterValues.recoveryTarget.value=24;
+    expect(comparisons(c).every(r=>r.rows.find(x=>x.metric.id==='deadlineAttainment')?.issue===undefined)).toBe(true);
+  });
+});
