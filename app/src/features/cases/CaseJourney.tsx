@@ -417,7 +417,7 @@ export function CaseJourney({locale,view,data,setData}:Props){
       <section className="cy-panel">
         <h3>{t('Comparación de las alternativas','Comparison of alternatives')}</h3>
         <p>{t('Se muestran las tres decisiones. La sustitución convencional presenta sus resultados absolutos como referencia; las otras dos muestran las diferencias frente a ella. No se calcula una mejora de la referencia respecto a sí misma.',
-          'All three decisions are shown. Conventional replacement has absolute baseline outcomes; the other two show differences against it. The baseline is never compared against itself.')}</p>
+          'All three decisions are shown. The baseline has absolute outcomes; the other two show differences against it. The baseline is never compared against itself.')}</p>
         <p>{t('Los indicadores se calculan con los controles anteriores. Los que no aplican se excluyen, y los desconocidos bloquean las conclusiones afectadas. No hay un ganador automático si existen compromisos.',
           'Metrics are calculated from the controls above. Not-applicable inputs are excluded; unknown inputs block affected conclusions. Trade-offs do not produce an automatic winner.')}</p>
         <label className="cy-field cy-width-short"><span>{t('Variación de parámetros para la prueba (%)','Input variation for local test (%)')}</span>
@@ -425,6 +425,8 @@ export function CaseJourney({locale,view,data,setData}:Props){
             onChange={e=>{const n=Number(e.target.value);if(Number.isFinite(n))setField('robustnessPercent',Math.min(100,Math.max(0,n)));}}/></label>
         <p className="cy-help">{t('ASRI cambia cada parámetro aplicable un ± porcentaje, uno por uno, y recalcula si la conclusión favorable o desfavorable se mantiene. No es un intervalo de confianza ni analiza cambios simultáneos.',
           'ASRI changes applicable inputs one at a time by ± the selected percentage and recalculates whether the favourable or unfavourable result holds. It is not a confidence interval or a simultaneous-risk test.')}</p>
+        {data.parameters.recoveryTarget?.applicability==='applies'&&data.options.some(o=>o.parameterValues.recoveryTarget?.value!==data.options[0]?.parameterValues.recoveryTarget?.value)&&
+          <p className="cy-example-notice" role="alert">{t('El plazo objetivo debe ser idéntico en las tres alternativas. La comparación del cumplimiento queda bloqueada hasta corregirlo.','The deadline must be identical across all three alternatives. Deadline comparison is blocked until corrected.')}</p>}
         <div className="cy-results cy-results--three">
           <article className="cy-reference-result" data-testid="baseline-results">
             <h4>{displayOptionName(data.options[0],locale)}</h4>
@@ -434,8 +436,8 @@ export function CaseJourney({locale,view,data,setData}:Props){
               <b>{row.formatted}</b>
               {row.state!=='calculated'&&<small>{t('No hay datos suficientes para calcular este indicador.','Insufficient data to calculate this indicator.')}</small>}
             </li>)}</ul>
-            <p className="cy-help">{t('Estos son valores absolutos de la sustitución convencional, no diferencias ni beneficios respecto a sí misma. Se utilizan como referencia para evaluar las otras dos decisiones.',
-              'These are absolute values for conventional replacement, not differences or self-comparison benefits. They provide the baseline for evaluating the other two decisions.')}</p>
+            <p className="cy-help">{t('Estos son valores absolutos de la situación de referencia, no diferencias ni beneficios respecto a sí misma. Se utilizan como referencia para evaluar las otras dos decisiones.',
+              'These are absolute values for the baseline, not differences or self-comparison benefits. They provide the baseline for evaluating the other two decisions.')}</p>
           </article>
           {results.map(c=><article key={c.option.id}>
           <h4>{displayOptionName(c.option,locale)}</h4><strong>{describeVerdict(c,locale)}</strong>
