@@ -517,8 +517,8 @@ export function strategicDecisionAnswer(
         'thermal tests and equipment operating limits',
       saf:es?'compatibilidad del combustible, calidad, trazabilidad y autorizaciones de uso':
         'fuel compatibility, quality, traceability and operating approvals',
-      wildfire:es?'tiempos de alerta, fiabilidad de la información y comunicaciones de respaldo':
-        'alert times, information reliability and backup communications',
+      wildfire:es?'tiempos de alerta, tasas de falsas alarmas, fiabilidad de la información y comunicaciones de respaldo':
+        'alert times, false-alert rates, information reliability and backup communications',
       general:es?'requisitos técnicos, ensayos y criterios de aceptación del caso':
         'technical requirements, testing and acceptance criteria for the case'
     }[data.kind];
