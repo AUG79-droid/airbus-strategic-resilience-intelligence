@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MODEL_TEMPLATES, compareOption, comparisons, createCase,
+  MODEL_TEMPLATES, compareOption, comparisons, createCase, wildfireQuality, wildfireQualityText,
   evidenceReviewed, validateCaseImport, type EvidenceItem
 } from './model';
 import { fromPreset, fromProductClimatePreset, localizePresetCase } from './presets';
@@ -362,5 +362,21 @@ describe('Product climate pilot learning case',()=>{
     const other=localizePresetCase(c,locale==='es'?'en':'es');
     expect(other.title).not.toBe(c.title);
     expect(other.options.map(o=>o.parameterValues)).toEqual(c.options.map(o=>o.parameterValues));
+  });
+});
+
+
+describe('Wildfire quality indicators',()=>{
+  it('keeps declared quality independent of calculated latency and requires evidence',()=>{
+    const c=fromPreset('wildfire');
+    const q=wildfireQuality(c,c.options[1]);
+    expect(q.map(x=>x.value)).toEqual([84,10]);
+    expect(q.every(x=>x.reviewed)).toBe(true);
+    expect(wildfireQualityText(c,c.options[1],'en')).toContain('NOT calculated');
+    c.options[1].measures.falseAlerts.value=null;
+    const result=compareOption(c,c.options[1]);
+    expect(result.reviewedData).toBe(false);
+    expect(result.canDescribeAsMeasured).toBe(false);
+    expect(result.missing).toContain('Wildfire alert quality and communications require comparable values and reviewed evidence');
   });
 });
