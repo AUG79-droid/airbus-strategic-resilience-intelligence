@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MODEL_TEMPLATES, compareOption, comparisons, createCase,
+  MODEL_TEMPLATES, compareOption, comparisons, createCase, wildfireQuality, wildfireQualityText,
   evidenceReviewed, validateCaseImport, type EvidenceItem
 } from './model';
-import { fromPreset } from './presets';
+import { fromPreset, fromProductClimatePreset, localizePresetCase } from './presets';
 
 describe('Create your own strategic case', () => {
   it('starts blank with no fictitious values or approved gates', () => {
@@ -332,5 +332,51 @@ describe('Create your own strategic case', () => {
     const d=fromPreset('saf');
     d.options[1].measures.resilience.value=Infinity;
     expect(()=>validateCaseImport(d)).toThrow();
+  });
+});
+
+
+describe('Pilot readiness: comparable deadlines',()=>{
+  it('blocks deadline comparisons and measured claims if any alternative uses a different deadline',()=>{
+    const c=fromPreset('climate');
+    c.options[2].parameterValues.recoveryTarget.value=48;
+    for(const result of comparisons(c)){
+      expect(result.verdict).toBe('incomplete');
+      expect(result.rows.find(r=>r.metric.id==='deadlineAttainment')?.issue).toBe('missing');
+      expect(result.canDescribeAsMeasured).toBe(false);
+      expect(result.missing).toContain('Recovery deadline must be identical across all alternatives');
+    }
+    c.options[2].parameterValues.recoveryTarget.value=24;
+    expect(comparisons(c).every(r=>r.rows.find(x=>x.metric.id==='deadlineAttainment')?.issue===undefined)).toBe(true);
+  });
+});
+
+
+describe('Product climate pilot learning case',()=>{
+  it.each(['es','en'] as const)('loads an explicitly fictional, comparable exercise (%s)',locale=>{
+    const c=fromProductClimatePreset(locale);
+    expect(c.hypothetical).toBe(true);
+    expect(c.options).toHaveLength(3);
+    expect(comparisons(c).every(x=>x.reviewedData&&!x.canDescribeAsMeasured&&x.missing.length===0)).toBe(true);
+    expect(validateCaseImport(JSON.parse(JSON.stringify(c))).id).toBe(c.id);
+    const other=localizePresetCase(c,locale==='es'?'en':'es');
+    expect(other.title).not.toBe(c.title);
+    expect(other.options.map(o=>o.parameterValues)).toEqual(c.options.map(o=>o.parameterValues));
+  });
+});
+
+
+describe('Wildfire quality indicators',()=>{
+  it('keeps declared quality independent of calculated latency and requires evidence',()=>{
+    const c=fromPreset('wildfire');
+    const q=wildfireQuality(c,c.options[1]);
+    expect(q.map(x=>x.value)).toEqual([84,10]);
+    expect(q.every(x=>x.reviewed)).toBe(true);
+    expect(wildfireQualityText(c,c.options[1],'en')).toContain('NOT calculated');
+    c.options[1].measures.falseAlerts.value=null;
+    const result=compareOption(c,c.options[1]);
+    expect(result.reviewedData).toBe(false);
+    expect(result.canDescribeAsMeasured).toBe(false);
+    expect(result.missing).toContain('Wildfire alert quality and communications require comparable values and reviewed evidence');
   });
 });

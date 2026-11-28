@@ -16,7 +16,7 @@ export const PRESETS: Record<PresetKey,Preset> = {
     programme:'Hypothetical Eurodrone support subsystem — no programme data',
     scenario:'A fictional support-system component has stopped working. Its support function must be restored within 100 days. Replacing it depends on a new component, while qualified repair also faces a critical supply lead time. Could repair, or repair with an alternative supply route, restore the function sooner?',
     decision:'Could a qualified repair and multiple sourcing strategy reduce vulnerability in long-term support?',
-    initiative:'Evaluate repairability, traceable material options and qualified alternative sourcing for ONE support component.',
+    initiative:'Evaluate repairability, traceable material options and qualified alternative sourcing for ONE support component. Engineering defines qualification, Procurement verifies independent supply options and In-Service assesses recovery and maintainability.',
     vulnerability:'Long replenishment time and dependence on scarce, concentrated supply sources.',
     mechanism:'A qualified repair or alternate supply pathway could avoid some new material and shorten replacement delays.',
     boundary:'Same fictional component, same functional requirement and support horizon. Any design change must pass programme controls.',
@@ -26,11 +26,11 @@ export const PRESETS: Record<PresetKey,Preset> = {
     values:[[110,1,18,195000],[78,1,12,175000],[64,2,14,210000]]
   },
   climate:{
-    title:'Product climate adaptation · Extreme-heat scenario',
+    title:'Ground-support climate adaptation · Extreme-heat scenario',
     programme:'Hypothetical aircraft ground-support activity',
     scenario:'During a fictional extreme-heat episode, a ground-support system overheats and the support activity is interrupted. The target is to restore service within 24 hours. Should we keep the current configuration, protect the equipment or combine protection with changed operating procedures?',
     decision:'Which adaptation better preserves a defined support activity during an extreme-heat event?',
-    initiative:'Evaluate equipment hardening, revised maintenance and protective infrastructure under a fixed heat scenario.',
+    initiative:'Evaluate equipment hardening, revised maintenance and protective infrastructure under a fixed heat scenario. Identify the hazard, exposed ground-support function, vulnerability, residual risk and evidence required.',
     vulnerability:'Weather-related disruption and slower restoration of the same service.',
     mechanism:'Tested mitigations may preserve service hours and reduce recovery time; added material and investment have trade-offs.',
     boundary:'Same fictional 10-day heat event, base, mission profile and scope. No fleet-wide availability inference.',
@@ -44,7 +44,7 @@ export const PRESETS: Record<PresetKey,Preset> = {
     programme:'Hypothetical military aviation base and mission — no fleet approval inferred',
     scenario:'During planning for a fictional mission, the team identifies a risk of not obtaining the required fuel in time through the current supply route. The supply-recovery target is 15 days. We compare the existing contract with possible SAF routes, subject to fuel compatibility, qualification and availability.',
     decision:'Could an authorised SAF supply route reduce lifecycle impact while preserving fuel availability?',
-    initiative:'Assess authorised fuel blends, contracts, traceability and a fallback supply route before deployment.',
+    initiative:'Assess authorised fuel blends, contracts, traceability and a fallback supply route before deployment. Examine energy security through independent supply, stock availability and contingency arrangements; no Arctic operating or fuel qualification is modelled.',
     vulnerability:'Limited suppliers, uncertain availability, incremental costs and platform-specific approvals.',
     mechanism:'A documented low-carbon fuel pathway might lower lifecycle emissions; diversified supply could improve access if approved.',
     boundary:'Same fictional mission energy demand and boundaries; values do not indicate SAF certification or military fuel availability.',
@@ -58,7 +58,7 @@ export const PRESETS: Record<PresetKey,Preset> = {
     programme:'Hypothetical multi-agency fire-response exercise',
     scenario:'In a fictional wildfire-response exercise, an actionable alert is delayed by fragmented observations and unreliable communications. The goal is to have useful information available within 30 minutes. We compare the current process with integrated observations and a more resilient communications route.',
     decision:'Can integrated satellite/airborne intelligence improve actionable alert time without weakening communications?',
-    initiative:'Compare existing reporting with an integrated satellite, drone and incident-command information flow.',
+    initiative:'Compare existing reporting with an integrated observation and emergency coordination information flow. Evaluate alert latency alongside false-alert rate and communication uptime; these last two are separately declared, not calculated by the recovery model.',
     vulnerability:'Delayed alerts, fragmented information, unreliable communications and false positives.',
     mechanism:'Faster validated information sharing may reduce alert latency; false alarms and cost need explicit measurement.',
     boundary:'Same fictional exercise area, fire events and emergency teams. No claims on hectares saved or casualty reduction.',
@@ -77,7 +77,7 @@ const ES_PRESETS: Record<PresetKey,Omit<Preset,'values'>> = {
     programme:'Subsistema hipotético de soporte de Eurodrone — sin datos del programa',
     scenario:'En un ejercicio ficticio de soporte de Eurodrone, un componente de un subsistema de apoyo se ha averiado. Hay que restablecer su función en un máximo de 100 días. Sustituirlo depende de recibir una pieza nueva; repararlo requiere una intervención cualificada y también tiene un plazo de suministro. ¿Qué opción permite recuperar antes el servicio?',
     decision:'¿Podría una reparación cualificada y la diversificación de suministro reducir vulnerabilidades del soporte a largo plazo?',
-    initiative:'Evaluar reparabilidad, alternativas de materiales trazables y abastecimiento cualificado de un único componente de soporte.',
+    initiative:'Evaluar reparabilidad, alternativas de materiales trazables y abastecimiento cualificado de un único componente de soporte. Ingeniería define la cualificación, Compras verifica fuentes independientes e In-Service evalúa la recuperación y mantenibilidad.',
     vulnerability:'Plazos prolongados de reposición y dependencia de fuentes de suministro concentradas.',
     mechanism:'Una reparación aprobada o un proveedor alternativo podría reducir reposiciones y necesidades de material nuevo.',
     boundary:'Mismo componente ficticio, función equivalente y horizonte de soporte. Cualquier cambio requiere control formal del programa.',
@@ -90,7 +90,7 @@ const ES_PRESETS: Record<PresetKey,Omit<Preset,'values'>> = {
     programme:'Actividad hipotética de soporte de aeronaves en tierra',
     scenario:'Durante un episodio simulado de calor extremo, un equipo de apoyo en tierra se sobrecalienta e interrumpe una actividad de soporte. El objetivo es restablecerla en 24 horas. Comparamos la configuración actual, la protección térmica del equipo y esa protección combinada con cambios operativos.',
     decision:'¿Qué medida protege mejor la actividad de soporte durante un episodio de calor extremo?',
-    initiative:'Evaluar protección térmica de equipos, mantenimiento adaptado e infraestructura de apoyo bajo el mismo episodio.',
+    initiative:'Evaluar protección térmica de equipos, mantenimiento adaptado e infraestructura de apoyo bajo el mismo episodio. Identificar amenaza, función de apoyo expuesta, vulnerabilidad, riesgo residual y evidencias necesarias.',
     vulnerability:'Interrupciones por meteorología extrema y recuperación lenta del servicio.',
     mechanism:'Las medidas probadas podrían conservar horas de servicio y acelerar la recuperación, con costes y consumo de materiales adicionales.',
     boundary:'Mismo episodio ficticio de calor de 10 días, base y perfil de misión. No extrapolar a disponibilidad de flota.',
@@ -103,7 +103,7 @@ const ES_PRESETS: Record<PresetKey,Omit<Preset,'values'>> = {
     programme:'Base y misión militar hipotéticas — sin asumir aprobación de la flota',
     scenario:'Al preparar una misión ficticia, aparece el riesgo de no recibir a tiempo el combustible necesario por la dependencia de una ruta de suministro. El plazo objetivo es de 15 días. Comparamos el contrato actual con posibles vías de SAF, siempre condicionadas a autorización técnica y disponibilidad.',
     decision:'¿Puede una vía autorizada de SAF reducir el impacto de ciclo de vida sin comprometer la disponibilidad de combustible?',
-    initiative:'Evaluar mezclas autorizadas, contratos, trazabilidad y suministro de contingencia antes de desplegar.',
+    initiative:'Evaluar mezclas autorizadas, contratos, trazabilidad y suministro de contingencia antes de desplegar. Examinar la seguridad energética mediante suministro independiente, reservas y contingencias; no se modelizan operaciones en el Ártico ni cualificación del combustible.',
     vulnerability:'Proveedores limitados, disponibilidad incierta, costes adicionales y autorizaciones específicas por plataforma.',
     mechanism:'Una vía de combustible de menor huella podría reducir emisiones; la diversificación podría mejorar acceso si está autorizada.',
     boundary:'Misma demanda energética y alcance ficticios por misión; las cifras no indican certificación ni disponibilidad militar real.',
@@ -116,7 +116,7 @@ const ES_PRESETS: Record<PresetKey,Omit<Preset,'values'>> = {
     programme:'Ejercicio hipotético de emergencias con múltiples organismos',
     scenario:'En un simulacro ficticio de incendio forestal, la alerta útil para los equipos de respuesta llega tarde porque la información está dispersa y las comunicaciones son vulnerables. El objetivo es disponer de una alerta en 30 minutos. Se comparan los medios actuales con observación integrada y comunicaciones redundantes.',
     decision:'¿Puede la integración de datos aéreos y satelitales acelerar alertas útiles sin debilitar las comunicaciones?',
-    initiative:'Comparar avisos actuales con observación integrada por satélite, dron y centro de mando.',
+    initiative:'Comparar avisos actuales con observación integrada y coordinación de emergencias. Evaluar el tiempo de alerta junto con la tasa de falsas alarmas y la disponibilidad de comunicaciones; estos dos últimos son datos declarados, no calculados por el modelo de recuperación.',
     vulnerability:'Avisos tardíos, información fragmentada, interrupciones de comunicaciones y falsos positivos.',
     mechanism:'El intercambio de información validada podría reducir latencia, siempre que se controlen falsas alarmas y costes.',
     boundary:'Misma zona ficticia, incidencias y equipos. No atribuir hectáreas salvadas ni reducción de víctimas.',
@@ -405,6 +405,44 @@ export function fromPreset(kind: PresetKey, locale:'es'|'en'='en'): StrategicCas
   return result;
 }
 
+/** Separate training case: assess a non-safety-critical product function, not aircraft performance. */
+export function fromProductClimatePreset(locale:'es'|'en'='en'):StrategicCase{
+  const es=locale==='es', result=createCase('general',locale);
+  result.id='PILOT-PRODUCT-CLIMATE';
+  result.hypothetical=true;
+  result.title=es?'Resiliencia climática del producto · Ejercicio de adaptación':'Product climate resilience · Adaptation exercise';
+  result.programme=es?'Subsistema ficticio no crítico para la seguridad de un producto aeronáutico genérico':'Fictional non-safety-critical subsystem of a generic aerospace product';
+  result.scenario=es?'En un ejercicio ficticio de ciclo de vida, una función auxiliar del producto deja de prestar servicio tras una exposición ambiental más exigente que la hipótesis original. El equipo debe revisar el riesgo futuro y comparar tres respuestas. No se simulan prestaciones de aeronaves.':'In a fictional lifecycle exercise, an auxiliary product function stops providing its service following environmental exposure beyond the original assumption. The team must review future risk and compare three responses. Aircraft performance is not simulated.';
+  result.decision=es?'¿Qué estrategia de adaptación merece una evaluación técnica formal para conservar la función durante el ciclo de vida?':'Which adaptation strategy merits formal engineering assessment to preserve the function over its lifecycle?';
+  result.initiative=es?'Investigar calor extremo, cambios de densidad del aire, polvo y abrasión, y tormentas severas. Identificar exposición, vulnerabilidades, requisitos de diseño afectados, evidencias de ensayo, cambios de mantenimiento y riesgo residual.':'Investigate extreme heat, changes in air density, dust and abrasion, and severe storms. Identify exposure, vulnerabilities, affected design requirements, test evidence, maintenance changes and residual risk.';
+  result.vulnerability=es?'Las condiciones ambientales futuras pueden dejar obsoletas las hipótesis de diseño y mantenimiento. Cada amenaza requiere un análisis específico; no se asigna una respuesta universal.':'Future environmental conditions may invalidate design and maintenance assumptions. Each hazard needs a specific assessment; no universal response is assumed.';
+  result.mechanism=es?'La revisión de requisitos, evaluación de alternativas y verificación independiente podrían reducir la interrupción de la función. No implica cualificación, aeronavegabilidad ni aprobación de diseño.':'Requirements review, evaluation of alternatives and independent verification could reduce interruption of the function. No qualification, airworthiness or design approval is implied.';
+  result.boundary=es?'Misma función auxiliar ficticia, mismo evento ambiental, periodo y objetivo de recuperación. No se extrapola a plataformas, misiones ni prestaciones de vuelo.':'Same fictional auxiliary function, environmental event, period and recovery target. No inference about platforms, missions or flight performance.';
+  result.timeHorizon=es?'Un evento ficticio dentro de un ejercicio de ciclo de vida':'One fictional event within a lifecycle exercise';
+  result.owner=es?'Equipo multidisciplinar del ejercicio (ficticio)':'Multidisciplinary exercise team (fictional)';
+  const names=es?['Mantener el enfoque actual','Revisión de requisitos y mantenimiento','Revisión y concepto de adaptación sujeto a ensayo']:['Retain current approach','Requirements and maintenance review','Review and adaptation concept subject to testing'];
+  const descriptions=es?['Conservar las hipótesis actuales; documentar el riesgo residual.','Revisar la exposición y las hipótesis, estudiar cambios de mantenimiento y establecer criterios de aceptación.','Comparar conceptos de adaptación y sus compromisos, pendientes de verificación y control formal del cambio.']:['Retain current assumptions; document residual risk.','Review exposure and assumptions, assess maintenance changes and define acceptance criteria.','Compare adaptation concepts and their trade-offs, subject to verification and formal change control.'];
+  const values:Record<string,[number,number,number]>={baseRecovery:[20,13,9],recoveryTarget:[15,15,15],shockProbability:[40,30,20],shockDelay:[10,8,7],baseCost:[25000,38000,65000],logisticsCost:[4000,5000,6000],materialKg:[0,20,45],ghgKg:[100,140,190]};
+  result.gates={comparableBoundary:true,technicalEligibility:true,measurementMethod:true,independentReview:true};
+  result.options=result.options.map((option,i)=>{
+    const evidenceId='SIM-PRODUCT-'+option.id;
+    result.evidence.push({id:evidenceId,title:es?'DOSSIER DIDÁCTICO FICTICIO · '+names[i]:'FICTIONAL LEARNING DOSSIER · '+names[i],
+      reference:evidenceId,owner:es?'Equipo del ejercicio (ficticio)':'Exercise team (fictional)',reviewer:es?'Revisión independiente simulada':'Simulated independent review',
+      reviewedOn:'2026-11-01',status:'reviewed',nature:'estimate',limitations:es?'Supuestos inventados, sin fuente externa. Los controles son simulados; no hay ensayos, cualificación ni aprobación de Ingeniería.':'Invented assumptions, no external source. Checks are simulated; no tests, qualification or engineering approval.'});
+    return {...option,name:names[i],explanation:descriptions[i],
+      parameterValues:Object.fromEntries(Object.entries(option.parameterValues).map(([id,v])=>[id,{...v,
+        value:result.parameters[id].applicability==='applies'?(values[id]?.[i]??null):null,
+        evidenceId:result.parameters[id].applicability==='applies'?evidenceId:''}]))};
+  });
+  result.environmentalBasis=result.options.map(option=>({optionId:option.id,
+    functionalUnit:es?'Misma función auxiliar ficticia':'Same fictional auxiliary function',
+    period:result.timeHorizon,boundary:result.boundary,
+    inventoryMethod:es?'Inventario ilustrativo simulado; no es un ACV':'Simulated illustrative inventory; not an LCA',
+    allocationRule:es?'Supuestos de asignación ficticios idénticos':'Identical simulated allocation assumptions',
+    factorSourceVersion:'SYNTHETIC-EXERCISE-ONLY-v1',evidenceId:''}));
+  return result;
+}
+
 /**
  * Localise the seeded, fictional case without resetting any user-entered inputs,
  * numerical assumptions, selections or evidence IDs. Only text that still
@@ -412,11 +450,14 @@ export function fromPreset(kind: PresetKey, locale:'es'|'en'='en'): StrategicCas
  */
 export function localizePresetCase(data:StrategicCase,locale:'es'|'en'):StrategicCase{
   const kind=data.kind;
-  if(!data.hypothetical||kind==='general'||data.id!=='SYNTH-'+kind.toUpperCase())return data;
-  const source=fromPreset(kind,locale==='es'?'en':'es');
-  const target=fromPreset(kind,locale);
+  const product=data.id==='PILOT-PRODUCT-CLIMATE';
+  if(!data.hypothetical||(!product&&(kind==='general'||data.id!=='SYNTH-'+kind.toUpperCase())))return data;
+  const seed=(lang:'es'|'en')=>product?fromProductClimatePreset(lang):kind==='general'?data:fromPreset(kind,lang);
+  const source=seed(locale==='es'?'en':'es');
+  const target=seed(locale);
   const translate=(value:string|undefined,before:string|undefined,after:string|undefined)=>{
     if(value===before)return after??'';
+    if(data.kind==='climate'&&value==='Product climate adaptation · Extreme-heat scenario')return target.title;
     // Old archives used mixed EN/ES text even when a single locale was selected.
     if(value==='SIMULATED illustrative inventory, not an LCA / Inventario ilustrativo ficticio, no ACV')
       return locale==='es'?'Inventario ilustrativo simulado; no es un ACV':'Simulated illustrative inventory; not an LCA';

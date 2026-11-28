@@ -2,11 +2,11 @@ import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { downloadText, downloadBytes } from '../export/download';
 import type { Locale, ViewId } from '../../app/types';
 import {
-  comparisons, createCase, displayOptionName, templateInfo,
+  comparisons, createCase, displayOptionName, templateInfo, wildfireQuality, wildfireQualityText, WILDFIRE_QUALITY,
   type StrategicCase, type CaseKind, type EvidenceItem, type Audience,
   type OptionComparison
 } from './model';
-import { fromPreset, presetTitle, type PresetKey } from './presets';
+import { fromPreset, fromProductClimatePreset, presetTitle, type PresetKey } from './presets';
 import { exportCaseEnvelope, importCaseEnvelope } from './caseIntegrity';
 import { UniversalControls } from './UniversalControls';
 import { DependencyRoutes } from './DependencyRoutes';
@@ -103,6 +103,7 @@ export function reportText(data:StrategicCase,chosen:OptionComparison,a:Audience
       :''}${r.coordinatedStress?(r.coordinatedStress.coverage==='none'
         ?` | ${es?'SIN RANGO de estrés':'NO stress range'} (0/4 ${es?'válidos':'valid'})`
         :` | ${es?'rango Δ simultáneo':'coordinated Δ range'} [${present(r.coordinatedStress.minDelta,locale)}, ${present(r.coordinatedStress.maxDelta,locale)}] (${r.coordinatedStress.validScenarios}/4 ${es?'válidos':'valid'})${r.coordinatedStress.coverage==='partial'?(es?' · COBERTURA INCOMPLETA, no es una cota de riesgo':' · INCOMPLETE COVERAGE, not a risk bound'):''}`):''}`),
+    ...(data.kind==='wildfire'?[wildfireQualityText(data,chosen.option,locale)]:[]),
     `${es?'Prueba de variación individual de parámetros':'One-at-a-time input test'}: ±${data.robustnessPercent} %. ${es?'Cada entrada se modifica por separado; no es un intervalo de confianza.':'Each input is changed separately; not a confidence interval.'}`,
     `${es?'Prueba de escenarios simultáneos':'Coordinated stress test'}: 4 ${es?'combinaciones extremas de entradas de referencia y alternativa':'extreme reference/option input combinations'}, ±${data.robustnessPercent} %. ${es?'Rango determinista, no probabilidad ni intervalo de confianza.':'Deterministic bound, not a probability or confidence interval.'}`,
     '',es?'## Controles y aplicabilidad':'## Universal controls and applicability',
@@ -232,7 +233,7 @@ export function CaseJourney({locale,view,data,setData}:Props){
   const reference=referenceNarrative(data,selectedAudience,locale);
   const baselineOutcomes=referenceRows(data,locale);
   const baselineExerciseComplete=data.hypothetical&&data.evidence.some(e=>e.id.startsWith('SIM-'))&&
-    Object.values(data.gates).every(Boolean)&&baselineOutcomes.filter(row=>row.state!=='excluded').every(row=>row.state==='calculated');
+    Object.values(data.gates).every(Boolean)&&baselineOutcomes.filter(row=>row.state!=='excluded').every(row=>row.state==='calculated')&&wildfireQuality(data,data.options[0]).every(row=>row.reviewed);
   const strategic=active?strategicMessage(data,active,selectedAudience,locale):null;
   const deepDive=active?strategicInsights(data,active,selectedAudience,locale):[];
   // An exercise can be COMPLETE as a simulation without being validated
@@ -350,11 +351,17 @@ export function CaseJourney({locale,view,data,setData}:Props){
         </button>
       </section>
       <section className="cy-panel">
-        <h3>{t('Opción 2 · Practicar con cuatro ejemplos','Option 2 · Explore four example cases')}</h3>
+        <h3>{t('Opción 2 · Practicar con ejemplos','Option 2 · Explore example cases')}</h3>
         <p>{t('Selecciona un ejemplo ya preparado: la ficha y los valores hipotéticos se rellenarán automáticamente y podrás recorrer las cuatro etapas.','Select a prepared example: its case definition and illustrative values will load automatically for the full four-stage journey.')}</p>
         <div className="cy-preset-grid">{four.map(id=><button type="button" key={id} onClick={()=>loadPreset(id)}>
           <strong>{kinds[id][es?0:1]}</strong><span>{presetTitle(id,locale)}</span>
         </button>)}</div>
+        <div className="cy-preset-grid">
+          <button type="button" data-testid="product-climate-preset" onClick={()=>{setData(fromProductClimatePreset(locale));setSelectedOption('option-a');setMessage('');}}>
+            <strong>{t('Resiliencia climática del producto','Product climate resilience')}</strong>
+            <span>{t('Ejercicio complementario: requisitos, vulnerabilidad y verificación','Complementary exercise: requirements, vulnerability and verification')}</span>
+          </button>
+        </div>
         {data.hypothetical&&<p className="cy-example-notice">{sampleWarning}{' '}
           <button type="button" onClick={convertToReal}>{t('Convertirlo en plantilla vacía para datos reales','Convert to an empty real-data template')}</button>
         </p>}
@@ -409,6 +416,27 @@ export function CaseJourney({locale,view,data,setData}:Props){
         </div>)}</div>
       </section>
       <UniversalControls locale={locale} data={data} setData={setData}/>
+      {data.kind==='wildfire'&&<section className="cy-panel" data-testid="wildfire-quality">
+        <h3>{t('Calidad de alerta y comunicaciones','Alert quality and communications')}</h3>
+        <p>{t('Introduce valores del mismo ejercicio, periodo y criterio de alerta. Son hipótesis o mediciones declaradas por el usuario, no resultados calculados ni aprobaciones. Una alerta más rápida no demuestra una respuesta más fiable.','Enter values for the same exercise, period and alert criteria. These are user-declared assumptions or measurements, not computed results or approvals. A faster alert does not establish a more reliable response.')}</p>
+        {data.options.map(option=><div className="cy-option-definition" key={option.id}>
+          <h4>{displayOptionName(option,locale)}</h4>
+          {WILDFIRE_QUALITY.map(def=>{
+            const measure=option.measures[def.id];
+            const patch=(value:number|null,evidenceId:string)=>setData(current=>({...current,options:current.options.map(o=>o.id===option.id?{...o,measures:{...o.measures,[def.id]:{value,evidenceId}}}:o)}));
+            return <div key={def.id} className="cy-fields">
+              <label className="cy-field"><span>{def.label[locale]} {def.unit}</span>
+                <input type="number" min="0" max={def.max} step="any" value={measure?.value??''}
+                  onChange={e=>{const value=fValue(e.target.value);if(value===null||(value>=0&&value<=def.max))patch(value,measure?.evidenceId??'');}}/></label>
+              <label className="cy-field"><span>{t('Evidencia de origen','Source evidence')}</span>
+                <select value={measure?.evidenceId??''} onChange={e=>patch(measure?.value??null,e.target.value)}>
+                  <option value="">{t('Sin evidencia vinculada','No linked evidence')}</option>
+                  {data.evidence.map(e=><option key={e.id} value={e.id}>{e.title||e.id}</option>)}
+                </select></label>
+            </div>;
+          })}
+        </div>)}
+      </section>}
       <DependencyRoutes locale={locale} data={data} setData={setData}/>
       <RepairCapacity locale={locale} data={data} setData={setData}/>
       <EnvironmentalMethod locale={locale} data={data} setData={setData}/>
@@ -416,8 +444,8 @@ export function CaseJourney({locale,view,data,setData}:Props){
       <DiscountedFinance locale={locale} data={data} setData={setData}/>
       <section className="cy-panel">
         <h3>{t('Comparación de las alternativas','Comparison of alternatives')}</h3>
-        <p>{t('Se muestran las tres decisiones. La sustitución convencional presenta sus resultados absolutos como referencia; las otras dos muestran las diferencias frente a ella. No se calcula una mejora de la referencia respecto a sí misma.',
-          'All three decisions are shown. Conventional replacement has absolute baseline outcomes; the other two show differences against it. The baseline is never compared against itself.')}</p>
+        <p>{t('Se muestran las tres decisiones. La situación de referencia presenta sus resultados absolutos; las otras dos muestran las diferencias frente a ella. No se calcula una mejora de la referencia respecto a sí misma.',
+          'All three decisions are shown. The baseline has absolute outcomes; the other two show differences against it. The baseline is never compared against itself.')}</p>
         <p>{t('Los indicadores se calculan con los controles anteriores. Los que no aplican se excluyen, y los desconocidos bloquean las conclusiones afectadas. No hay un ganador automático si existen compromisos.',
           'Metrics are calculated from the controls above. Not-applicable inputs are excluded; unknown inputs block affected conclusions. Trade-offs do not produce an automatic winner.')}</p>
         <label className="cy-field cy-width-short"><span>{t('Variación de parámetros para la prueba (%)','Input variation for local test (%)')}</span>
@@ -425,6 +453,8 @@ export function CaseJourney({locale,view,data,setData}:Props){
             onChange={e=>{const n=Number(e.target.value);if(Number.isFinite(n))setField('robustnessPercent',Math.min(100,Math.max(0,n)));}}/></label>
         <p className="cy-help">{t('ASRI cambia cada parámetro aplicable un ± porcentaje, uno por uno, y recalcula si la conclusión favorable o desfavorable se mantiene. No es un intervalo de confianza ni analiza cambios simultáneos.',
           'ASRI changes applicable inputs one at a time by ± the selected percentage and recalculates whether the favourable or unfavourable result holds. It is not a confidence interval or a simultaneous-risk test.')}</p>
+        {data.parameters.recoveryTarget?.applicability==='applies'&&data.options.some(o=>o.parameterValues.recoveryTarget?.value!==data.options[0]?.parameterValues.recoveryTarget?.value)&&
+          <p className="cy-example-notice" role="alert">{t('El plazo objetivo debe ser idéntico en las tres alternativas. La comparación del cumplimiento queda bloqueada hasta corregirlo.','The deadline must be identical across all three alternatives. Deadline comparison is blocked until corrected.')}</p>}
         <div className="cy-results cy-results--three">
           <article className="cy-reference-result" data-testid="baseline-results">
             <h4>{displayOptionName(data.options[0],locale)}</h4>
@@ -434,8 +464,8 @@ export function CaseJourney({locale,view,data,setData}:Props){
               <b>{row.formatted}</b>
               {row.state!=='calculated'&&<small>{t('No hay datos suficientes para calcular este indicador.','Insufficient data to calculate this indicator.')}</small>}
             </li>)}</ul>
-            <p className="cy-help">{t('Estos son valores absolutos de la sustitución convencional, no diferencias ni beneficios respecto a sí misma. Se utilizan como referencia para evaluar las otras dos decisiones.',
-              'These are absolute values for conventional replacement, not differences or self-comparison benefits. They provide the baseline for evaluating the other two decisions.')}</p>
+            <p className="cy-help">{t('Estos son valores absolutos de la situación de referencia, no diferencias ni beneficios respecto a sí misma. Se utilizan como referencia para evaluar las otras dos decisiones.',
+              'These are absolute values for the baseline, not differences or self-comparison benefits. They provide the baseline for evaluating the other two decisions.')}</p>
           </article>
           {results.map(c=><article key={c.option.id}>
           <h4>{displayOptionName(c.option,locale)}</h4><strong>{describeVerdict(c,locale)}</strong>
@@ -584,7 +614,7 @@ export function CaseJourney({locale,view,data,setData}:Props){
           {exerciseComplete(c)
             ?<p className="cy-help">{t(`${Object.values(data.parameters).filter(p=>p.applicability==='applies').length} parámetros aplicables por opción, ${data.evidence.length} fichas documentales ficticias y cuatro comprobaciones simuladas. Se ha completado todo el recorrido del ejemplo; una aplicación real requeriría fuentes auténticas y aprobación técnica.`,
               `${Object.values(data.parameters).filter(p=>p.applicability==='applies').length} applicable parameters per option, ${data.evidence.length} fictional evidence records and four simulated checks. The exercise is complete; a real application would require authentic sources and technical approval.`)}</p>
-            :<ul>{c.missing.map((item,i)=><li key={i}>{item}</li>)}</ul>}
+            :<ul>{c.missing.map((item,i)=><li key={i}>{localizeCaseDiagnostic(item,locale)}</li>)}</ul>}
         </article>)}</div>
       </section>
     </div>}
@@ -652,6 +682,7 @@ export function CaseJourney({locale,view,data,setData}:Props){
               <p>{strategic.quantifiedFinding}</p>
             </div>
             <p className="cy-strategic-sustainability">{strategic.sustainabilityLink}</p>
+            {data.kind==='wildfire'&&<p className="cy-help">{wildfireQualityText(data,active.option,locale)}</p>}
             <div className="cy-strategic-decision">
               <p className="cy-strategic-question">{strategic.decisionQuestion}</p>
               <div className="cy-strategic-answer">

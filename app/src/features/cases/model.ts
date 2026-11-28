@@ -270,6 +270,36 @@ export function evidenceObserved(caseData: StrategicCase, measure: Measure): boo
   return evidenceReviewed(caseData,measure) && record?.nature === 'observed';
 }
 
+/**
+ * Supplemental wildfire exercise indicators: separately declared inputs, not
+ * outputs of the universal recovery-time calculator. Never infer them from latency.
+ */
+export const WILDFIRE_QUALITY=[
+  {id:'operational',label:{es:'Disponibilidad de comunicaciones durante el incidente',en:'Communication uptime during the incident'},unit:'%',direction:'higher',max:100},
+  {id:'falseAlerts',label:{es:'Falsas alarmas por cada 100 eventos',en:'False alerts per 100 events'},unit:'',direction:'lower',max:100}
+] as const;
+export function wildfireQuality(data:StrategicCase,option:Option){
+  if(data.kind!=='wildfire')return [];
+  return WILDFIRE_QUALITY.map(def=>{
+    const measure=option.measures[def.id];
+    const v=measure?.value;
+    const valid=typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=def.max;
+    return {...def,value:valid?v:null,
+      reviewed:valid&&!!measure&&evidenceReviewed(data,measure),
+      observed:valid&&!!measure&&evidenceObserved(data,measure)};
+  });
+}
+export function wildfireQualityText(data:StrategicCase,option:Option,locale:'es'|'en'):string{
+  if(data.kind!=='wildfire')return '';
+  const es=locale==='es';
+  const base=wildfireQuality(data,data.options[0]),alt=wildfireQuality(data,option);
+  const fmt=(v:number|null)=>v===null?(es?'no disponible':'unavailable'):new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(v);
+  return (es?'Indicadores declarados por separado; NO calculados a partir del tiempo de alerta: ':'Separately declared indicators; NOT calculated from alert latency: ')+
+    alt.map((v,i)=>v.label[locale]+': '+fmt(base[i].value)+' → '+fmt(v.value)+(v.unit?' '+v.unit:'')+
+      (base[i].reviewed&&v.reviewed?(es?' (revisión declarada)':' (declared review)'):(es?' (evidencia pendiente)':' (evidence pending)'))).join('; ')+
+    (es?'. No se puede afirmar que una respuesta más rápida sea más fiable sin verificar la calidad de detección, comunicaciones y criterios de aceptación.':'. A faster response is not necessarily more reliable without verification of detection quality, communications and acceptance criteria.');
+}
+
 // Source coverage is checked against the parameters actually used in a formula.
 const COMPUTED_INDICATORS:{
   id:string; label:string; unit:string; direction:Direction;
@@ -430,6 +460,13 @@ export function compareOption(caseData: StrategicCase, candidate: Option): Optio
   const baseOut=calculateUniversal(caseData,baseline);
   const altOut=calculateUniversal(caseData,candidate);
   const missing:string[]=[];
+  // A deadline comparison is meaningful only against the same target.
+  const targetState=caseData.parameters.recoveryTarget?.applicability;
+  const commonTarget=caseData.options[0]?.parameterValues.recoveryTarget?.value;
+  const inconsistentDeadline=targetState==='applies' && typeof commonTarget==='number' &&
+    caseData.options.some(o=>typeof o.parameterValues.recoveryTarget?.value==='number' &&
+      o.parameterValues.recoveryTarget.value!==commonTarget);
+  if(inconsistentDeadline)missing.push('Recovery deadline must be identical across all alternatives');
   const rows=COMPUTED_INDICATORS.map((definition,index):IndicatorComparison=>{
     const key=OUTPUT_KEYS[index];
     const b=baseOut[key] as DerivedValue,a=altOut[key] as DerivedValue;
@@ -437,6 +474,10 @@ export function compareOption(caseData: StrategicCase, candidate: Option): Optio
       id:definition.id,label:definition.label,unit:definition.unit,
       direction:definition.direction,category:definition.category
     };
+    if(definition.id==='deadlineAttainment'&&inconsistentDeadline){
+      return {metric,baseline:null,candidate:null,delta:null,percentChange:null,improvement:null,
+        robustness:'insufficient',evidenceReady:false,observedEvidence:false,issue:'missing'};
+    }
     if(b.state==='excluded'&&a.state==='excluded'){
       return {metric,baseline:null,candidate:null,delta:null,percentChange:null,improvement:null,
         robustness:'insufficient',evidenceReady:true,observedEvidence:true,issue:'excluded'};
@@ -494,8 +535,12 @@ export function compareOption(caseData: StrategicCase, candidate: Option): Optio
     });
   if(hasEnvironmentalRows&&!caseData.hypothetical&&!environmentalMethodObserved)
     missing.push('Environmental methodology metadata require independently traceable observed evidence for baseline and alternative (user-declared only).');
-  const reviewedData=active.length>0&&active.every(r=>r.evidenceReady);
-  const observedData=active.length>0&&active.every(r=>r.observedEvidence);
+  const quality=[...wildfireQuality(caseData,baseline),...wildfireQuality(caseData,candidate)];
+  const qualityReviewed=quality.every(r=>r.reviewed);
+  const qualityObserved=quality.every(r=>r.observed);
+  if(!qualityReviewed)missing.push('Wildfire alert quality and communications require comparable values and reviewed evidence');
+  const reviewedData=active.length>0&&active.every(r=>r.evidenceReady)&&qualityReviewed;
+  const observedData=active.length>0&&active.every(r=>r.observedEvidence)&&qualityObserved;
   return {option:candidate,rows,verdict,gatesReady,reviewedData,observedData,
     canDescribeAsMeasured:!caseData.hypothetical&&caseDefined&&reviewedData&&observedData&&
       gatesReady&&!incomplete&&missingReasons.length===0&&
