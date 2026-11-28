@@ -430,6 +430,13 @@ export function compareOption(caseData: StrategicCase, candidate: Option): Optio
   const baseOut=calculateUniversal(caseData,baseline);
   const altOut=calculateUniversal(caseData,candidate);
   const missing:string[]=[];
+  // A deadline comparison is meaningful only against the same target.
+  const targetState=caseData.parameters.recoveryTarget?.applicability;
+  const commonTarget=caseData.options[0]?.parameterValues.recoveryTarget?.value;
+  const inconsistentDeadline=targetState==='applies' && typeof commonTarget==='number' &&
+    caseData.options.some(o=>typeof o.parameterValues.recoveryTarget?.value==='number' &&
+      o.parameterValues.recoveryTarget.value!==commonTarget);
+  if(inconsistentDeadline)missing.push('Recovery deadline must be identical across all alternatives');
   const rows=COMPUTED_INDICATORS.map((definition,index):IndicatorComparison=>{
     const key=OUTPUT_KEYS[index];
     const b=baseOut[key] as DerivedValue,a=altOut[key] as DerivedValue;
@@ -437,6 +444,10 @@ export function compareOption(caseData: StrategicCase, candidate: Option): Optio
       id:definition.id,label:definition.label,unit:definition.unit,
       direction:definition.direction,category:definition.category
     };
+    if(definition.id==='deadlineAttainment'&&inconsistentDeadline){
+      return {metric,baseline:null,candidate:null,delta:null,percentChange:null,improvement:null,
+        robustness:'insufficient',evidenceReady:false,observedEvidence:false,issue:'missing'};
+    }
     if(b.state==='excluded'&&a.state==='excluded'){
       return {metric,baseline:null,candidate:null,delta:null,percentChange:null,improvement:null,
         robustness:'insufficient',evidenceReady:true,observedEvidence:true,issue:'excluded'};
