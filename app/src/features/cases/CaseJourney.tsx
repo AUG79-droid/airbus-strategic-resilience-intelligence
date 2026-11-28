@@ -6,7 +6,7 @@ import {
   type StrategicCase, type CaseKind, type EvidenceItem, type Audience,
   type OptionComparison
 } from './model';
-import { fromPreset, presetTitle, type PresetKey } from './presets';
+import { fromPreset, fromProductClimatePreset, presetTitle, type PresetKey } from './presets';
 import { exportCaseEnvelope, importCaseEnvelope } from './caseIntegrity';
 import { UniversalControls } from './UniversalControls';
 import { DependencyRoutes } from './DependencyRoutes';
@@ -350,11 +350,17 @@ export function CaseJourney({locale,view,data,setData}:Props){
         </button>
       </section>
       <section className="cy-panel">
-        <h3>{t('Opción 2 · Practicar con cuatro ejemplos','Option 2 · Explore four example cases')}</h3>
+        <h3>{t('Opción 2 · Practicar con ejemplos','Option 2 · Explore example cases')}</h3>
         <p>{t('Selecciona un ejemplo ya preparado: la ficha y los valores hipotéticos se rellenarán automáticamente y podrás recorrer las cuatro etapas.','Select a prepared example: its case definition and illustrative values will load automatically for the full four-stage journey.')}</p>
         <div className="cy-preset-grid">{four.map(id=><button type="button" key={id} onClick={()=>loadPreset(id)}>
           <strong>{kinds[id][es?0:1]}</strong><span>{presetTitle(id,locale)}</span>
         </button>)}</div>
+        <div className="cy-preset-grid">
+          <button type="button" data-testid="product-climate-preset" onClick={()=>{setData(fromProductClimatePreset(locale));setSelectedOption('option-a');setMessage('');}}>
+            <strong>{t('Resiliencia climática del producto','Product climate resilience')}</strong>
+            <span>{t('Ejercicio complementario: requisitos, vulnerabilidad y verificación','Complementary exercise: requirements, vulnerability and verification')}</span>
+          </button>
+        </div>
         {data.hypothetical&&<p className="cy-example-notice">{sampleWarning}{' '}
           <button type="button" onClick={convertToReal}>{t('Convertirlo en plantilla vacía para datos reales','Convert to an empty real-data template')}</button>
         </p>}
@@ -416,7 +422,7 @@ export function CaseJourney({locale,view,data,setData}:Props){
       <DiscountedFinance locale={locale} data={data} setData={setData}/>
       <section className="cy-panel">
         <h3>{t('Comparación de las alternativas','Comparison of alternatives')}</h3>
-        <p>{t('Se muestran las tres decisiones. La sustitución convencional presenta sus resultados absolutos como referencia; las otras dos muestran las diferencias frente a ella. No se calcula una mejora de la referencia respecto a sí misma.',
+        <p>{t('Se muestran las tres decisiones. La situación de referencia presenta sus resultados absolutos; las otras dos muestran las diferencias frente a ella. No se calcula una mejora de la referencia respecto a sí misma.',
           'All three decisions are shown. The baseline has absolute outcomes; the other two show differences against it. The baseline is never compared against itself.')}</p>
         <p>{t('Los indicadores se calculan con los controles anteriores. Los que no aplican se excluyen, y los desconocidos bloquean las conclusiones afectadas. No hay un ganador automático si existen compromisos.',
           'Metrics are calculated from the controls above. Not-applicable inputs are excluded; unknown inputs block affected conclusions. Trade-offs do not produce an automatic winner.')}</p>
@@ -586,7 +592,7 @@ export function CaseJourney({locale,view,data,setData}:Props){
           {exerciseComplete(c)
             ?<p className="cy-help">{t(`${Object.values(data.parameters).filter(p=>p.applicability==='applies').length} parámetros aplicables por opción, ${data.evidence.length} fichas documentales ficticias y cuatro comprobaciones simuladas. Se ha completado todo el recorrido del ejemplo; una aplicación real requeriría fuentes auténticas y aprobación técnica.`,
               `${Object.values(data.parameters).filter(p=>p.applicability==='applies').length} applicable parameters per option, ${data.evidence.length} fictional evidence records and four simulated checks. The exercise is complete; a real application would require authentic sources and technical approval.`)}</p>
-            :<ul>{c.missing.map((item,i)=><li key={i}>{item}</li>)}</ul>}
+            :<ul>{c.missing.map((item,i)=><li key={i}>{localizeCaseDiagnostic(item,locale)}</li>)}</ul>}
         </article>)}</div>
       </section>
     </div>}
