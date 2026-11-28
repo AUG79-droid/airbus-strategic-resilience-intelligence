@@ -58,7 +58,7 @@ export function referenceNarrative(data:StrategicCase,audience:Audience,locale:L
   const copy={
     defenceCustomer:{
       headline:t(locale,'Continuidad del servicio con la opción de referencia','Service continuity under the reference option'),
-      meaning:t(locale,'Esta es la situación de partida para decidir si conviene mantener la sustitución convencional. El resultado modelado no equivale a disponibilidad de aeronave ni de misión.','This is the starting point for deciding whether to retain conventional replacement. Modelled results are not aircraft or mission availability.'),
+      meaning:t(locale,'Esta es la situación de partida para decidir si conviene mantener la situación de referencia. El resultado modelado no equivale a disponibilidad de aeronave ni de misión.','This is the starting point for deciding whether to retain the reference option. Modelled results are not aircraft or mission availability.'),
       question:t(locale,'¿Es aceptable mantener estos plazos y riesgos para recuperar el servicio?','Are these restoration times and risks acceptable for service continuity?'),
       answer:t(locale,'La referencia permite estimar el escenario actual. Su aceptación depende del plazo requerido y de las alternativas; no puede afirmarse que sea mejor ni peor sin compararlas.','The baseline estimates the current route. Acceptability depends on the required deadline and the alternatives; it cannot be ranked without comparing them.')
     },
