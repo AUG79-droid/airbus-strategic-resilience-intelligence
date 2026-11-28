@@ -1,5 +1,5 @@
 import type { Audience, StrategicCase } from './model';
-import { displayOptionName } from './model';
+import { displayOptionName, wildfireQualityText } from './model';
 import { calculateUniversal, parameterUnit, type CalculatedOption, type DerivedState } from './universal';
 
 /**
@@ -133,6 +133,7 @@ export function referenceReportText(data:StrategicCase,audience:Audience,locale:
     '',t(locale,'## 02 Cuestionar — Situación de referencia','## 02 Challenge — Baseline'),
     displayOptionName(data.options[0],locale),
     t(locale,'Valores absolutos de la referencia; sin diferencias ni mejora respecto a sí misma.','Absolute baseline outcomes; no deltas or self-comparison improvement.'),
+    ...(data.kind==='wildfire'?[wildfireQualityText(data,data.options[0],locale)]:[]),
     ...referenceRows(data,locale).map(row=>'- '+row.label+': '+row.formatted+(row.missing.length?' ('+row.missing.join('; ')+')':'')),
     '',t(locale,'## Controles y entradas de la referencia','## Baseline controls and inputs'),
     ...Object.entries(data.parameters).map(([id,state])=>{
