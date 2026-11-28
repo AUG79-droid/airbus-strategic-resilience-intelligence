@@ -405,6 +405,44 @@ export function fromPreset(kind: PresetKey, locale:'es'|'en'='en'): StrategicCas
   return result;
 }
 
+/** Separate training case: assess a non-safety-critical product function, not aircraft performance. */
+export function fromProductClimatePreset(locale:'es'|'en'='en'):StrategicCase{
+  const es=locale==='es', result=createCase('general',locale);
+  result.id='PILOT-PRODUCT-CLIMATE';
+  result.hypothetical=true;
+  result.title=es?'Resiliencia climática del producto · Ejercicio de adaptación':'Product climate resilience · Adaptation exercise';
+  result.programme=es?'Subsistema ficticio no crítico para la seguridad de un producto aeronáutico genérico':'Fictional non-safety-critical subsystem of a generic aerospace product';
+  result.scenario=es?'En un ejercicio ficticio de ciclo de vida, una función auxiliar del producto deja de prestar servicio tras una exposición ambiental más exigente que la hipótesis original. El equipo debe revisar el riesgo futuro y comparar tres respuestas. No se simulan prestaciones de aeronaves.':'In a fictional lifecycle exercise, an auxiliary product function stops providing its service following environmental exposure beyond the original assumption. The team must review future risk and compare three responses. Aircraft performance is not simulated.';
+  result.decision=es?'¿Qué estrategia de adaptación merece una evaluación técnica formal para conservar la función durante el ciclo de vida?':'Which adaptation strategy merits formal engineering assessment to preserve the function over its lifecycle?';
+  result.initiative=es?'Investigar calor extremo, cambios de densidad del aire, polvo y abrasión, y tormentas severas. Identificar exposición, vulnerabilidades, requisitos de diseño afectados, evidencias de ensayo, cambios de mantenimiento y riesgo residual.':'Investigate extreme heat, changes in air density, dust and abrasion, and severe storms. Identify exposure, vulnerabilities, affected design requirements, test evidence, maintenance changes and residual risk.';
+  result.vulnerability=es?'Las condiciones ambientales futuras pueden dejar obsoletas las hipótesis de diseño y mantenimiento. Cada amenaza requiere un análisis específico; no se asigna una respuesta universal.':'Future environmental conditions may invalidate design and maintenance assumptions. Each hazard needs a specific assessment; no universal response is assumed.';
+  result.mechanism=es?'La revisión de requisitos, evaluación de alternativas y verificación independiente podrían reducir la interrupción de la función. No implica cualificación, aeronavegabilidad ni aprobación de diseño.':'Requirements review, evaluation of alternatives and independent verification could reduce interruption of the function. No qualification, airworthiness or design approval is implied.';
+  result.boundary=es?'Misma función auxiliar ficticia, mismo evento ambiental, periodo y objetivo de recuperación. No se extrapola a plataformas, misiones ni prestaciones de vuelo.':'Same fictional auxiliary function, environmental event, period and recovery target. No inference about platforms, missions or flight performance.';
+  result.timeHorizon=es?'Un evento ficticio dentro de un ejercicio de ciclo de vida':'One fictional event within a lifecycle exercise';
+  result.owner=es?'Equipo multidisciplinar del ejercicio (ficticio)':'Multidisciplinary exercise team (fictional)';
+  const names=es?['Mantener el enfoque actual','Revisión de requisitos y mantenimiento','Revisión y concepto de adaptación sujeto a ensayo']:['Retain current approach','Requirements and maintenance review','Review and adaptation concept subject to testing'];
+  const descriptions=es?['Conservar las hipótesis actuales; documentar el riesgo residual.','Revisar la exposición y las hipótesis, estudiar cambios de mantenimiento y establecer criterios de aceptación.','Comparar conceptos de adaptación y sus compromisos, pendientes de verificación y control formal del cambio.']:['Retain current assumptions; document residual risk.','Review exposure and assumptions, assess maintenance changes and define acceptance criteria.','Compare adaptation concepts and their trade-offs, subject to verification and formal change control.'];
+  const values:Record<string,[number,number,number]>={baseRecovery:[20,13,9],recoveryTarget:[15,15,15],shockProbability:[40,30,20],shockDelay:[10,8,7],baseCost:[25000,38000,65000],logisticsCost:[4000,5000,6000],materialKg:[0,20,45],ghgKg:[100,140,190]};
+  result.gates={comparableBoundary:true,technicalEligibility:true,measurementMethod:true,independentReview:true};
+  result.options=result.options.map((option,i)=>{
+    const evidenceId='SIM-PRODUCT-'+option.id;
+    result.evidence.push({id:evidenceId,title:es?'DOSSIER DIDÁCTICO FICTICIO · '+names[i]:'FICTIONAL LEARNING DOSSIER · '+names[i],
+      reference:evidenceId,owner:es?'Equipo del ejercicio (ficticio)':'Exercise team (fictional)',reviewer:es?'Revisión independiente simulada':'Simulated independent review',
+      reviewedOn:'2026-11-01',status:'reviewed',nature:'estimate',limitations:es?'Supuestos inventados, sin fuente externa. Los controles son simulados; no hay ensayos, cualificación ni aprobación de Ingeniería.':'Invented assumptions, no external source. Checks are simulated; no tests, qualification or engineering approval.'});
+    return {...option,name:names[i],explanation:descriptions[i],
+      parameterValues:Object.fromEntries(Object.entries(option.parameterValues).map(([id,v])=>[id,{...v,
+        value:result.parameters[id].applicability==='applies'?(values[id]?.[i]??null):null,
+        evidenceId:result.parameters[id].applicability==='applies'?evidenceId:''}]))};
+  });
+  result.environmentalBasis=result.options.map(option=>({optionId:option.id,
+    functionalUnit:es?'Misma función auxiliar ficticia':'Same fictional auxiliary function',
+    period:result.timeHorizon,boundary:result.boundary,
+    inventoryMethod:es?'Inventario ilustrativo simulado; no es un ACV':'Simulated illustrative inventory; not an LCA',
+    allocationRule:es?'Supuestos de asignación ficticios idénticos':'Identical simulated allocation assumptions',
+    factorSourceVersion:'SYNTHETIC-EXERCISE-ONLY-v1',evidenceId:''}));
+  return result;
+}
+
 /**
  * Localise the seeded, fictional case without resetting any user-entered inputs,
  * numerical assumptions, selections or evidence IDs. Only text that still
@@ -412,11 +450,14 @@ export function fromPreset(kind: PresetKey, locale:'es'|'en'='en'): StrategicCas
  */
 export function localizePresetCase(data:StrategicCase,locale:'es'|'en'):StrategicCase{
   const kind=data.kind;
-  if(!data.hypothetical||kind==='general'||data.id!=='SYNTH-'+kind.toUpperCase())return data;
-  const source=fromPreset(kind,locale==='es'?'en':'es');
-  const target=fromPreset(kind,locale);
+  const product=data.id==='PILOT-PRODUCT-CLIMATE';
+  if(!data.hypothetical||(!product&&(kind==='general'||data.id!=='SYNTH-'+kind.toUpperCase())))return data;
+  const seed=(lang:'es'|'en')=>product?fromProductClimatePreset(lang):kind==='general'?data:fromPreset(kind,lang);
+  const source=seed(locale==='es'?'en':'es');
+  const target=seed(locale);
   const translate=(value:string|undefined,before:string|undefined,after:string|undefined)=>{
     if(value===before)return after??'';
+    if(data.kind==='climate'&&value==='Product climate adaptation · Extreme-heat scenario')return target.title;
     // Old archives used mixed EN/ES text even when a single locale was selected.
     if(value==='SIMULATED illustrative inventory, not an LCA / Inventario ilustrativo ficticio, no ACV')
       return locale==='es'?'Inventario ilustrativo simulado; no es un ACV':'Simulated illustrative inventory; not an LCA';
