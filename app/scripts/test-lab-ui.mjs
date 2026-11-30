@@ -7,7 +7,7 @@ try{
     const context=await browser.newContext({viewport,reducedMotion:'reduce'});
     const page=await context.newPage();
     page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(url+'/#/challenge',{waitUntil:'networkidle'});
+    await page.goto(url+'/?case=demo#/challenge',{waitUntil:'networkidle'});
     await page.getByRole('heading',{name:'Make a decision and see what happens'}).waitFor();
     await page.getByTestId('decision-choice-repairFirst').click();
     await page.getByTestId('decision-feedback').waitFor();
