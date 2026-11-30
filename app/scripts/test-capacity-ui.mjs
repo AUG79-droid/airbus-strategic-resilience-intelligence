@@ -11,8 +11,8 @@ try {
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(base+'/#/investigate',{waitUntil:'networkidle'});
-  await page.locator('.case-mode-switch button').last().click();
+  await page.goto(base+'/?case=demo#/investigate',{waitUntil:'networkidle'});
+  await page.getByTestId('journey-cases').click();
   await page.locator('.cy-preset-grid button').first().click();
   await page.locator('.workspace-tabs button').nth(1).click();
   const capacity=page.getByTestId('repair-capacity');
