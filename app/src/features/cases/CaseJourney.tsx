@@ -343,15 +343,8 @@ export function CaseJourney({locale,view,data,setData}:Props){
       <p>{data.scenario}</p>
     </aside>}
     {view==='investigate' && <div className="cy-stage">
-      <section className="cy-panel cy-start-panel">
-        <h3>{t('Opción 1 · Crear un caso nuevo','Option 1 · Create a new case')}</h3>
-        <p>{t('Para analizar una iniciativa propia. Empezarás con una ficha vacía y elegirás el tipo de análisis más abajo.','For your own initiative. Start with a blank case and choose its analysis type in the case form below.')}</p>
-        <button className="cy-create-case" type="button" onClick={()=>chooseKind('general')}>
-          {t('Crear un caso nuevo','Create a new case')} <span aria-hidden="true">→</span>
-        </button>
-      </section>
       <section className="cy-panel">
-        <h3>{t('Opción 2 · Practicar con ejemplos','Option 2 · Explore example cases')}</h3>
+        <h3>{t('Opción 1 · Practicar con ejemplos','Option 1 · Explore example cases')}</h3>
         <p>{t('Selecciona un ejemplo ya preparado: la ficha y los valores hipotéticos se rellenarán automáticamente y podrás recorrer las cuatro etapas.','Select a prepared example: its case definition and illustrative values will load automatically for the full four-stage journey.')}</p>
         <div className="cy-preset-grid">{four.map(id=><button type="button" key={id} onClick={()=>loadPreset(id)}>
           <strong>{kinds[id][es?0:1]}</strong><span>{presetTitle(id,locale)}</span>
@@ -365,6 +358,13 @@ export function CaseJourney({locale,view,data,setData}:Props){
         {data.hypothetical&&<p className="cy-example-notice">{sampleWarning}{' '}
           <button type="button" onClick={convertToReal}>{t('Convertirlo en plantilla vacía para datos reales','Convert to an empty real-data template')}</button>
         </p>}
+      </section>
+      <section className="cy-panel cy-start-panel">
+        <h3>{t('Opción 2 · Crear un caso nuevo','Option 2 · Create a new case')}</h3>
+        <p>{t('Para analizar una iniciativa propia. Empezarás con una ficha vacía y elegirás el tipo de análisis más abajo.','For your own initiative. Start with a blank case and choose its analysis type in the case form below.')}</p>
+        <button className="cy-create-case" type="button" onClick={()=>chooseKind('general')}>
+          {t('Crear un caso nuevo','Create a new case')} <span aria-hidden="true">→</span>
+        </button>
       </section>
       <section className="cy-panel cy-scenario-panel" data-testid="case-scenario">
         <p className="cy-scenario-kicker">{t('SITUACIÓN DE PARTIDA','STARTING SITUATION')}</p>
