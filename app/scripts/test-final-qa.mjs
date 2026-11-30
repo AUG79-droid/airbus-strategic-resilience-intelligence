@@ -13,14 +13,14 @@ for (const viewport of viewports) {
   page.on('console', (message) => { if (message.type() === 'error' && !message.text().includes('Failed to load resource: the server responded with a status of 404')) errors.push(`${viewport.name}: ${message.text()}`); });
   page.on('pageerror', (error) => errors.push(`${viewport.name}: ${error.message}`));
   for (const route of routes) {
-    await page.goto(`${baseUrl}/#/${route}`, { waitUntil: 'networkidle' });
+    await page.goto(`${baseUrl}/?case=demo#/${route}`, { waitUntil: 'networkidle' });
     const metrics = await page.evaluate(() => ({ innerWidth, scrollWidth: document.documentElement.scrollWidth, bodyWidth: document.body.getBoundingClientRect().width, emptyTallPanels: [...document.querySelectorAll('main section, main article')].filter((element) => { const rect = element.getBoundingClientRect(); return rect.height > 700 && (element.textContent?.trim().length ?? 0) < 80; }).length }));
     if (metrics.scrollWidth > metrics.innerWidth || metrics.bodyWidth > metrics.innerWidth + 1) throw new Error(`${viewport.name}/${route} horizontal overflow: ${JSON.stringify(metrics)}`);
     if (metrics.emptyTallPanels) throw new Error(`${viewport.name}/${route} contains a tall empty panel.`);
     const active = await page.locator('.workflow-button[aria-current="page"]').count();
     if (active !== 1) throw new Error(`${viewport.name}/${route} has ${active} active navigation entries.`);
   }
-  await page.goto(`${baseUrl}/#/investigate`, { waitUntil: 'networkidle' });
+  await page.goto(`${baseUrl}/?case=demo#/investigate`, { waitUntil: 'networkidle' });
   for (const index of [1, 2, 3, 0]) await page.locator('.workflow-button').nth(index).click();
   await page.getByRole('button', { name: 'ES', exact: true }).click();
   if (await page.locator('html').getAttribute('lang') !== 'es') throw new Error(`${viewport.name}: language did not switch to Spanish.`);

@@ -6,7 +6,7 @@ try{
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const context=await browser.newContext({viewport,reducedMotion:'reduce'});
   const page=await context.newPage();page.on('pageerror',err=>errors.push(err.message));
-  await page.goto(url+'/#/validate',{waitUntil:'networkidle'});
+  await page.goto(url+'/?case=demo#/validate',{waitUntil:'networkidle'});
   await page.getByRole('heading',{name:'What supports our decision?'}).waitFor();
   const toggle=page.getByTestId('validate-advanced-toggle');
   await toggle.click();

@@ -15,7 +15,7 @@ const page = await context.newPage();
 const errors = [];
 page.on('console', (message) => { if (message.type() === 'error' && !message.text().includes('Failed to load resource: the server responded with a status of 404')) errors.push(message.text()); });
 page.on('pageerror', (error) => errors.push(error.message));
-await page.goto(`${baseUrl}/#/translate`, { waitUntil: 'networkidle' });
+await page.goto(`${baseUrl}/?case=demo#/translate`, { waitUntil: 'networkidle' });
 await page.getByTestId('strategy-parallel').click();
 await page.getByTestId('audience-programmeManager').click();
 await page.getByTestId('open-export-review').click();
@@ -42,7 +42,7 @@ await page.getByText('Revisar y exportar').waitFor();
 
 // Regression for the separate Case Studio report: scientific Unicode must
 // embed a real local font and emit a parseable multi-page PDF.
-await page.locator('.case-mode-switch button').nth(1).click();
+await page.getByTestId('journey-cases').click();
 await page.locator('.cy-preset-grid button').first().click();
 await page.locator('.workflow-button').nth(3).click();
 await page.getByRole('heading', { name: /Traducir: valor para cada audiencia/ }).waitFor();

@@ -9,7 +9,7 @@ import type { Locale, ViewId } from './types';
 import type { StrategyId } from '../domain';
 import { CaseJourney } from '../features/cases/CaseJourney';
 import { createCase, validateCaseImport } from '../features/cases/model';
-import { localizePresetCase } from '../features/cases/presets';
+import { fromPreset, fromProductClimatePreset, localizePresetCase } from '../features/cases/presets';
 import { MODEL_PROVENANCE } from '../features/cases/modelProvenance';
 
 const DEMO_DRAFT_KEY='asri-demo-draft-v2';
@@ -18,14 +18,30 @@ function storageAllowed():boolean{
   try{return window.localStorage.getItem(DEMO_DRAFT_CONSENT)==='true';}
   catch{return false;}
 }
-function loadOptedInDemoDraft(){
+function entryLocale(): Locale {
+  return new URLSearchParams(window.location.search).get('lang') === 'es' ? 'es' : 'en';
+}
+function entryCase() {
+  const value = new URLSearchParams(window.location.search).get('case');
+  switch(value) {
+    case 'demo': case 'ecodesign': case 'climate': case 'saf': case 'wildfire': case 'product-climate': return value;
+    default: return null;
+  }
+}
+function loadEntryCase(){
+  const selected=entryCase(), locale=entryLocale();
+  if(selected==='product-climate')return fromProductClimatePreset(locale);
+  if(selected && selected!=='demo')return fromPreset(selected,locale);
+  return loadOptedInDemoDraft(locale);
+}
+function loadOptedInDemoDraft(locale: Locale){
   try {
-    if(!storageAllowed())return createCase();
+    if(!storageAllowed())return createCase('general',locale);
     const raw=window.localStorage.getItem(DEMO_DRAFT_KEY);
-    if(!raw)return createCase();
+    if(!raw)return createCase('general',locale);
     const restored=validateCaseImport(JSON.parse(raw));
-    return restored.hypothetical?restored:createCase();
-  } catch { return createCase(); }
+    return restored.hypothetical?localizePresetCase(restored,locale):createCase('general',locale);
+  } catch { return createCase('general',locale); }
 }
 const workflow: ViewId[] = ['investigate', 'challenge', 'validate', 'translate'];
 type ChallengePanel = 'parameters' | 'technical' | null;
@@ -59,12 +75,12 @@ function viewFromHash(): ViewId {
 }
 
 export function App() {
-  const [locale, setLocale] = useState<Locale>('en');
-  const [caseMode, setCaseMode] = useState<'demo' | 'custom'>('demo');
+  const [locale, setLocale] = useState<Locale>(entryLocale);
+  const [caseMode, setCaseMode] = useState<'demo' | 'custom'>(() => entryCase()==='demo'?'demo':'custom');
   // Only fictional demo cases can be saved locally, and only with opt-in.
   // Real working cases remain file-export only. Nothing is sent to a server.
-  const [customCase, setCustomCase] = useState(loadOptedInDemoDraft);
-  const [demoDraftOptIn,setDemoDraftOptIn]=useState(storageAllowed);
+  const [customCase, setCustomCase] = useState(loadEntryCase);
+  const [demoDraftOptIn,setDemoDraftOptIn]=useState(()=>{const selected=entryCase();return (!selected||selected==='demo')&&storageAllowed();});
   const [draftStatus,setDraftStatus]=useState('');
   const [view, setView] = useState<ViewId>(viewFromHash);
   const [challengeScreen, setChallengeScreen] = useState<ChallengeScreen>(screenFromHistory);
@@ -240,8 +256,8 @@ export function App() {
 
         <main id="main-content" className="main-content">
           <nav className="case-mode-switch" aria-label={locale === 'es' ? 'Seleccionar recorrido' : 'Select a journey'}>
-            <button type="button" className={caseMode === 'demo' ? 'is-active' : ''} aria-pressed={caseMode === 'demo'} onClick={() => { setCaseMode('demo'); navigate('investigate'); }}>DEMO-60</button>
-            <button type="button" className={caseMode === 'custom' ? 'is-active' : ''} aria-pressed={caseMode === 'custom'} onClick={() => { setCaseMode('custom'); navigate('investigate'); }}>{locale === 'es' ? 'Crear tu propio caso estratégico' : 'Create your own strategic case'}</button>
+            <button type="button" data-testid="journey-cases" className={caseMode === 'custom' ? 'is-active' : ''} aria-pressed={caseMode === 'custom'} onClick={() => { setCaseMode('custom'); navigate('investigate'); }}>{locale === 'es' ? 'Casos estratégicos y ejercicios' : 'Strategic cases and exercises'}</button>
+            <button type="button" data-testid="journey-demo" className={caseMode === 'demo' ? 'is-active' : ''} aria-pressed={caseMode === 'demo'} onClick={() => { setCaseMode('demo'); navigate('investigate'); }}>{locale==='es'?'DEMO-60 · Ejemplo clásico':'DEMO-60 · Classic example'}</button>
           </nav>
           <p className="cy-help" data-testid="model-provenance">
             {MODEL_PROVENANCE[caseMode].title[locale]} · {MODEL_PROVENANCE[caseMode].scope[locale]}

@@ -8,8 +8,8 @@ try {
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(url+'/#/investigate',{waitUntil:'networkidle'});
-  await page.locator('.case-mode-switch button').last().click();
+  await page.goto(url+'/?case=demo#/investigate',{waitUntil:'networkidle'});
+  await page.getByTestId('journey-cases').click();
   await page.locator('.workspace-tabs button').nth(1).click();
   await page.locator('.cy-universal__section').nth(1).locator('summary').click();
 
@@ -29,8 +29,8 @@ try {
   if(!(await joint.locator('.cy-universal__option').first().innerText()).includes('Admissible joint range'))
     throw Error('The expected admissible joint range was not displayed.');
   // Opt-in browser draft recovery is permitted ONLY for hypothetical examples.
-  await page.goto(url+'/#/investigate',{waitUntil:'networkidle'});
-  await page.locator('.case-mode-switch button').last().click();
+  await page.goto(url+'/?case=demo#/investigate',{waitUntil:'networkidle'});
+  await page.getByTestId('journey-cases').click();
   const optIn=page.locator('section[aria-label="Optional local draft saving"] input[type=checkbox]');
   await optIn.check();
   await page.locator('.cy-preset-grid button').first().click();
@@ -40,7 +40,7 @@ try {
     return raw&&JSON.parse(raw).title==='Saved fictional example regression';
   });
   await page.reload({waitUntil:'networkidle'});
-  await page.locator('.case-mode-switch button').last().click();
+  await page.getByTestId('journey-cases').click();
   if(await page.locator('textarea[data-case-field=title]').inputValue()!=='Saved fictional example regression')
     throw Error('Opt-in fictional draft was not restored after reload.');
   await page.locator('section[aria-label="Optional local draft saving"] input[type=checkbox]').uncheck();
@@ -48,8 +48,8 @@ try {
     throw Error('Disabling draft saving did not remove local data.');
   // Regression ASRI-012: language changes may NOT silently switch the
   // selected alternative or executive audience before an export.
-  await page.goto(url+'/#/investigate',{waitUntil:'networkidle'});
-  await page.locator('.case-mode-switch button').last().click();
+  await page.goto(url+'/?case=demo#/investigate',{waitUntil:'networkidle'});
+  await page.getByTestId('journey-cases').click();
   await page.locator('.cy-preset-grid button').first().click();
   await page.locator('.workspace-tabs button').nth(3).click();
   const choice=page.locator('.cy-choices select');

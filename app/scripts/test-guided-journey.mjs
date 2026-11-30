@@ -6,7 +6,7 @@ try {
  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:800}]){
   const context=await browser.newContext({viewport,reducedMotion:'reduce'});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(url+'/#/investigate',{waitUntil:'networkidle'});
+  await page.goto(url+'/?case=demo#/investigate',{waitUntil:'networkidle'});
   const stages=['investigate','challenge','validate','translate'];
   for(let i=0;i<stages.length;i++){
     await page.locator('.workspace-tabs button').nth(i).click();

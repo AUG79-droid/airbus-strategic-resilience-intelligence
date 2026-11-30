@@ -15,7 +15,7 @@ async function open(path, viewport) {
   page.on('response', (response) => {
     if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) errors.push(`HTTP ${response.status()} ${response.url()}`);
   });
-  await page.goto(`${baseUrl}/#/${path}`, { waitUntil: 'networkidle' });
+  await page.goto(`${baseUrl}/?case=demo#/${path}`, { waitUntil: 'networkidle' });
   return { context, page };
 }
 
