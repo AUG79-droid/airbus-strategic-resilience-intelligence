@@ -16,6 +16,7 @@ import { MissionBridgeReview } from './MissionBridgeReview';
 import { DiscountedFinance } from './DiscountedFinance';
 import { evaluateDiscountedFinance, emptyFinancePlan } from './discountedCashFlows';
 import { boundedEnvironmentalDifference } from './environmentBasis';
+import { environmentalClaimBoundary, environmentalReviewReport } from './environmentQuality';
 import { evaluateWorkshopCapacity } from './workshopCapacity';
 import { pdfSafeText } from './pdfSafeText';
 import {localizeResultStatus,localizeCaseDiagnostic} from './reportI18n';
@@ -114,6 +115,10 @@ export function reportText(data:StrategicCase,chosen:OptionComparison,a:Audience
     }),
     '',es?'## Comparabilidad ambiental declarada':'## Declared environmental comparability',
     ...data.environmentalBasis.map(x=>`- ${x.optionId}: functionalUnit=${x.functionalUnit}; period=${x.period}; boundary=${x.boundary}; method=${x.inventoryMethod}; allocation=${x.allocationRule}; factorVersion=${x.factorSourceVersion}; uncertaintyPercent=${x.relativeUncertaintyPercent??'N/A'}; evidence=${x.evidenceId||'unlinked'}`),
+    ...data.options.flatMap(option=>[
+      '### '+displayOptionName(option,locale),
+      ...environmentalReviewReport(data.environmentalBasis.find(x=>x.optionId===option.id)?.review,locale)
+    ]),
     ...chosen.rows.filter(row=>row.metric.category==='environment'&&row.baseline!==null&&row.candidate!==null).map(row=>{
       const bound=boundedEnvironmentalDifference(row.baseline!,row.candidate!,
         data.environmentalBasis.find(x=>x.optionId===data.options[0].id),
@@ -631,6 +636,11 @@ export function CaseJourney({locale,view,data,setData}:Props){
           <label className="cy-field"><span>{t('Audiencia','Audience')}</span><select value={selectedAudience} onChange={e=>setSelectedAudience(e.target.value as Audience)}>
             {audiences.map(a=><option key={a} value={a}>{audienceNames[a][es?0:1]}</option>)}</select></label>
         </div>
+        {data.options.filter(o=>o.id===data.options[0].id||(!baselineSelected&&o.id===active?.option.id)).map(o=>
+          <p key={o.id} className="cy-help" data-testid={'environment-claim-boundary-'+o.id}>
+            <strong>{displayOptionName(o,locale)}: </strong>
+            {environmentalClaimBoundary(data.environmentalBasis.find(x=>x.optionId===o.id)?.review,locale)}
+          </p>)}
         {baselineSelected&&<div className="cy-output" role="status" data-testid="baseline-translation">
           <span className="cy-status">{baselineExerciseComplete
             ?t('EJERCICIO COMPLETO · REVISIÓN SIMULADA','COMPLETE EXERCISE · SIMULATED REVIEW')
