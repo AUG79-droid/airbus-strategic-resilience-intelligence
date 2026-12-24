@@ -15,36 +15,23 @@ const page = await context.newPage();
 const errors = [];
 page.on('console', (message) => { if (message.type() === 'error' && !message.text().includes('Failed to load resource: the server responded with a status of 404')) errors.push(message.text()); });
 page.on('pageerror', (error) => errors.push(error.message));
-await page.goto(`${baseUrl}/?case=demo#/translate`, { waitUntil: 'networkidle' });
-await page.getByTestId('strategy-parallel').click();
-await page.getByTestId('audience-programmeManager').click();
-await page.getByTestId('open-export-review').click();
-await page.locator('.export-review__panel > header').getByText(/PROTOTYPE.*NOT INTERNALLY VALIDATED/).waitFor();
-if (!(await page.getByTestId('download-pdf').isDisabled()) || !(await page.getByTestId('download-json').isDisabled())) throw new Error('Exports were enabled before confirmation.');
-await page.getByTestId('export-confirm').check();
-if (await page.locator('.export-review__checks .is-fail').count()) throw new Error('A pre-export safety check failed.');
-
-const [jsonDownload] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-json').click()]);
-const jsonPath = path.join(jsonDirectory, 'phase6-qa-package.json');
+await page.goto(`${baseUrl}/?case=ecodesign&lang=en#/translate`, { waitUntil: 'networkidle' });
+const choices=page.locator('.cy-choices select');
+await choices.nth(0).selectOption('option-b');
+await choices.nth(1).selectOption('programmeManager');
+await page.locator('.cy-work-files summary').click();
+const [jsonDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button',{name:'Download a copy of my case'}).click()]);
+const jsonPath = path.join(jsonDirectory, 'case-studio-qa.json');
 await jsonDownload.saveAs(jsonPath);
-const data = JSON.parse(await readFile(jsonPath, 'utf8'));
-if (data.modelVersion !== '0.6.0-phase-6' || data.selection.strategy !== 'parallel' || data.selection.audience !== 'programmeManager') throw new Error('JSON context or model version is incorrect.');
-if (data.exportPolicy.validatedBenefits.length !== 0 || !data.scenarioInputs || !data.scenarioResults || data.evidence.claimGates.length !== 5) throw new Error('JSON reproducibility or claim gate payload is incomplete.');
-
-const [pdfDownload] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-pdf').click()]);
-const pdfPath = path.join(pdfDirectory, 'phase6-qa-corrected.pdf');
-await pdfDownload.saveAs(pdfPath);
-const pdfBytes = await readFile(pdfPath);
-if (pdfBytes.subarray(0, 5).toString() !== '%PDF-' || pdfBytes.length < 8_000) throw new Error(`Invalid PDF output (${pdfBytes.length} bytes).`);
-
+const data=JSON.parse(await readFile(jsonPath,'utf8'));
+if(data.envelopeVersion!==2||!data.caseData.hypothetical||data.caseData.options.length!==3||!data.caseData.evidence.length)
+  throw Error('Case JSON is missing its three options or fictional evidence');
+const [mdDownload] = await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Markdown report'}).click()]);
+const mdPath=path.join(jsonDirectory,'case-studio-qa.md');
+await mdDownload.saveAs(mdPath);
+const md=await readFile(mdPath,'utf8');
+if(!md.includes('not Airbus approved')||!md.includes('not validated benefits'))throw Error('Markdown report missing limitations');
 await page.getByRole('button', { name: 'ES', exact: true }).click();
-await page.getByText('Revisar y exportar').waitFor();
-
-// Regression for the separate Case Studio report: scientific Unicode must
-// embed a real local font and emit a parseable multi-page PDF.
-await page.getByTestId('journey-cases').click();
-await page.locator('.cy-preset-grid button').first().click();
-await page.locator('.workflow-button').nth(3).click();
 await page.getByRole('heading', { name: /Traducir: valor para cada audiencia/ }).waitFor();
 const [studioDownload] = await Promise.all([
   page.waitForEvent('download'),
@@ -63,4 +50,4 @@ if(studioDoc.getPageCount()<1||!unicodeMap)
   throw new Error('Case Studio PDF is missing embedded Unicode font mapping.');
 if (errors.length) throw new Error(`Browser errors:\n${errors.join('\n')}`);
 await browser.close();
-console.log(JSON.stringify({ baseUrl, checks: ['Review gate blocks premature export', 'JSON is reproducible and retains evidence states', 'PDF download is valid', 'Export controls localise to Spanish', 'Case Studio PDF embeds licensed Unicode font with a ToUnicode mapping'], jsonPath, pdfPath, pdfBytes: pdfBytes.length, studioPdfPath, studioPdfBytes: studioBytes.length }, null, 2));
+console.log(JSON.stringify({ baseUrl, checks: ['JSON retains three options and fictional evidence', 'Markdown report preserves approval and benefit limitations', 'Export controls localise to Spanish', 'Case Studio PDF embeds licensed Unicode font with a ToUnicode mapping'], jsonPath, mdPath, studioPdfPath, studioPdfBytes: studioBytes.length }, null, 2));

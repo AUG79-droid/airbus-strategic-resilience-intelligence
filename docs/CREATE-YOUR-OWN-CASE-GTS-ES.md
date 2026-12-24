@@ -2,7 +2,7 @@
 Guía para equipos GTS · versión exploratoria · 11/11/2026
 
 ## Qué es
-Un recorrido independiente de **DEMO-60** para evaluar una iniciativa de sostenibilidad como una decisión de resiliencia. Admite casos nuevos y cuatro escenarios de aprendizaje: Eurodrone (ecodiseño), adaptación climática, SAF e incendios forestales. Cada uno comienza en **01 INVESTIGATE** y recorre **02 CHALLENGE → 03 CHECK → 04 TRANSLATE**. Los ejemplos son 100 % hipotéticos, incluso cuando mencionan programas Airbus como contexto; sus números, costes y resultados no proceden de ningún programa.
+Un recorrido para evaluar una iniciativa de sostenibilidad como una decisión de resiliencia. Admite casos nuevos y cuatro escenarios de aprendizaje: Eurodrone (ecodiseño), adaptación climática, SAF e incendios forestales. Cada uno comienza en **01 INVESTIGATE** y recorre **02 CHALLENGE → 03 CHECK → 04 TRANSLATE**. Los ejemplos son 100 % hipotéticos, incluso cuando mencionan programas Airbus como contexto; sus números, costes y resultados no proceden de ningún programa.
 
 ## Cómo lo utiliza una persona de GTS
 

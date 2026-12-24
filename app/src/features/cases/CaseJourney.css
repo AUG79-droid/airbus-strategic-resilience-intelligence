@@ -199,3 +199,13 @@
 .cy-scenario-recap {margin-top:18px;padding:15px 20px;background:#eef5ed;border-left:5px solid #275b48;color:#203e32;}
 .cy-scenario-recap strong {display:block;font-size:16px;line-height:1.35;margin-bottom:5px;}
 .cy-scenario-recap p {font-size:16px;line-height:1.55;margin:0;max-width:1150px;white-space:pre-wrap;}
+
+/* Contain wide comparison tables in their own scroll region on narrow screens. */
+.cy-root,.cy-stage,.cy-stage>*,.cy-universal,.cy-universal>*,.cy-panel,.cy-table-scroll {min-width:0;max-width:100%;}
+.cy-stage,.cy-universal {grid-template-columns:minmax(0,1fr);}
+@media(max-width:720px){
+ .cy-panel,.cy-universal__head,.cy-universal__results,.cy-universal__rows,.cy-universal__param,.cy-universal__option,.cy-output {min-width:0;overflow-wrap:anywhere;}
+ .cy-universal__rows,.cy-universal__param>header,.cy-results,.cy-readiness,.cy-records,.cy-choices,.cy-fields,.cy-option-definition,.cy-universal__option-grid {grid-template-columns:minmax(0,1fr);}
+ .cy-table-scroll{width:100%;overflow-x:auto;}
+ .cy-universal__results,.cy-universal__head{padding:16px;}
+}

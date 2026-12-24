@@ -1,5 +1,6 @@
 import type { Audience, StrategicCase } from './model';
 import { displayOptionName, wildfireQualityText } from './model';
+import { environmentalReviewReport } from './environmentQuality';
 import { calculateUniversal, parameterUnit, type CalculatedOption, type DerivedState } from './universal';
 
 /**
@@ -140,6 +141,8 @@ export function referenceReportText(data:StrategicCase,audience:Audience,locale:
       const v=data.options[0].parameterValues[id];
       return '- '+id+': '+state.applicability+'; '+(v?.value??'N/A')+'; evidence='+(v?.evidenceId||'unlinked')+'; '+state.reason;
     }),
+    '',t(locale,'## Revisión ambiental de la referencia','## Baseline environmental review'),
+    ...environmentalReviewReport(data.environmentalBasis.find(x=>x.optionId===data.options[0].id)?.review,locale),
     '',t(locale,'## Las otras dos alternativas','## The two other options'),
     ...data.options.slice(1).map(o=>'- '+displayOptionName(o,locale)+': '+o.explanation),
     '',t(locale,'## 03 Comprobar','## 03 Check'),

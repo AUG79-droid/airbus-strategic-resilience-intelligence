@@ -79,11 +79,7 @@ jobs:
           done
           if [ "$READY" != "1" ]; then cat /tmp/asri-preview.log; exit 1; fi
           npm run test:final-qa
-          npm run test:translator-ui
           npm run test:export-ui
-          npm run test:lab-ui
-          npm run test:evidence-ui
-          npm run test:guided-ui
           npm run test:four-cases-ui
           node scripts/test-joint-risk-ui.mjs
           node scripts/test-capacity-ui.mjs

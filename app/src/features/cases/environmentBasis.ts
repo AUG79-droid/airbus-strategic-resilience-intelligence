@@ -3,6 +3,8 @@
  * inventories *comparable in declared scope*, not ISO 14040/44-compliant LCA,
  * verified CO2 savings, environmental causality, or operational certification.
  */
+import { validateEnvironmentalReview, type EnvironmentalReview } from './environmentQuality';
+
 export interface EnvironmentalBasis {
   optionId:string;
   functionalUnit:string;
@@ -12,6 +14,8 @@ export interface EnvironmentalBasis {
   allocationRule:string;
   factorSourceVersion:string;
   evidenceId:string;
+  /** Optional, user-declared screening review; never a certified ESA system DQR. */
+  review?:EnvironmentalReview;
   /** Optional user-declared deterministic margin; not a confidence interval. */
   relativeUncertaintyPercent?:number|null;
 }
@@ -58,6 +62,17 @@ export function compareEnvironmentalBasis(baseline?:EnvironmentalBasis,candidate
   const comparable=['functionalUnit','period','boundary','inventoryMethod','allocationRule','factorSourceVersion'] as const;
   const mismatches=comparable.filter(k=>norm(baseline[k])!==norm(candidate[k]));
   if(mismatches.length)return {status:'incompatible',issues:mismatches.map(k=>k+': not the same across alternatives')};
+  // Legacy cases retain their existing comparison; once either alternative starts
+  // a review, require explicit equivalent service criteria for both.
+  if(baseline.review||candidate.review){
+    if(!baseline.review||!candidate.review)return {status:'missing',issues:['Environmental review required for both alternatives / Revisión ambiental necesaria en ambas alternativas']};
+    const a=baseline.review,b=candidate.review;
+    const fields=['serviceRequirement','serviceDuration','exclusions'] as const;
+    if(a.level==='notDeclared'||b.level==='notDeclared'||fields.some(k=>!norm(a[k])||!norm(b[k])))
+      return {status:'missing',issues:['Study level, service quality, duration and exclusions must be declared for both alternatives / Declarar nivel, calidad y duración del servicio y exclusiones para ambas alternativas']};
+    if(a.level!==b.level||fields.some(k=>norm(a[k])!==norm(b[k])))
+      return {status:'incompatible',issues:['Study level or functional service scope differs / Nivel de estudio o alcance del servicio funcional diferente']};
+  }
   return {status:'declaredComparable',issues:[
     'Matching user-declared metadata only: source integrity, emission factors, allocation and uncertainty require expert review.'
   ]};
@@ -77,6 +92,7 @@ export function validateEnvironmentalBasis(value:unknown,ids:string[]):Environme
         x.relativeUncertaintyPercent<0||x.relativeUncertaintyPercent>100)))
       throw new Error('Invalid environmental comparison metadata');
     seen.add(x.optionId);
-    return x as EnvironmentalBasis;
+    const review=validateEnvironmentalReview(x.review);
+    return {...x,...(review?{review}:{})} as EnvironmentalBasis;
   });
 }
