@@ -19,8 +19,7 @@ try{
     if(message.type()==='error'&&!message.text().includes('Failed to load resource: the server responded with a status of 404'))
       errors.push(message.text());
   });
-  await page.goto(base+'/?case=demo#/investigate',{waitUntil:'networkidle'});
-  await page.getByTestId('journey-cases').click();
+  await page.goto(base+'/#/investigate',{waitUntil:'networkidle'});
 
   for(let preset=0;preset<expected.length;preset++){
     await page.locator('.workflow-button').nth(0).click();
@@ -133,20 +132,10 @@ try{
     }
   }
   checks.push('Product climate resilience: ES/EN four phases, three decisions, four audiences');
-  // Also walk the standard DEMO-60 in both languages across all four phases.
-  await page.getByTestId('journey-demo').click();
-  for(const lang of [0,1]){
-    await page.locator('.language-switch button').nth(lang).click();
-    for(let phase=0;phase<4;phase++){
-      await page.locator('.workflow-button').nth(phase).click();
-      await page.locator('.workspace-view').waitFor();
-      if((await page.locator('.workspace-view').innerText()).length<100)
-        throw Error(`DEMO-60 language ${lang} phase ${phase} is empty`);
-    }
-  }
   // Verify public entry and all direct bilingual URLs without using the mode switch.
   await page.goto(base+'/',{waitUntil:'networkidle'});
-  if(await page.getByTestId('journey-cases').getAttribute('aria-pressed')!=='true')throw Error('Root must open the strategic cases');
+  await page.locator('.cy-stage').waitFor();
+  if(await page.getByTestId('journey-demo').count()||/DEMO-60/.test(await page.locator('body').innerText()))throw Error('Retired case is visible at root');
   if(await page.locator('.cy-preset-grid button').count()!==5)throw Error('Root does not expose all five prepared cases');
   const directCases=[['ecodesign','Eurodrone','Eurodrone'],['climate','Ground-support climate adaptation','Adaptación climática'],['saf','SAF','SAF'],['wildfire','Wildfires','Incendios forestales'],['product-climate','Product climate resilience','Resiliencia climática del producto']];
   for(const [id,en,es] of directCases)for(const lang of ['en','es']){
@@ -154,7 +143,7 @@ try{
     const title=await page.locator('.case-line strong').innerText();
     if(!title.includes(lang==='es'?es:en))throw Error('Direct case link failed: '+id+'/'+lang+' '+title);
     if(await page.locator('html').getAttribute('lang')!==lang)throw Error('Direct language failed: '+lang);
-    if(await page.getByTestId('journey-cases').getAttribute('aria-pressed')!=='true')throw Error('Direct case opened DEMO-60');
+    if(await page.getByTestId('journey-demo').count()||/DEMO-60/.test(await page.locator('body').innerText()))throw Error('Retired case is visible from direct link');
     for(let phase=0;phase<4;phase++){
       await page.locator('.workflow-button').nth(phase).click();
       await page.locator('.cy-stage').waitFor();
@@ -162,8 +151,9 @@ try{
     }
   }
   await page.goto(base+'/?case=demo&lang=es',{waitUntil:'networkidle'});
-  if(await page.getByTestId('journey-demo').getAttribute('aria-pressed')!=='true')throw Error('Classic demo direct link failed');
-  checks.push('Root entry and all five direct cases in ES/EN, plus classic DEMO-60');
+  await page.locator('.cy-stage').waitFor();
+  if(new URL(page.url()).searchParams.has('case')||await page.getByTestId('journey-demo').count()||/DEMO-60/.test(await page.locator('body').innerText()))throw Error('Retired bookmark must resolve to current cases');
+  checks.push('Root entry, four core cases and supplementary product-climate exercise in ES/EN; retired bookmark redirects');
   if(errors.length)throw new Error(`Browser errors:\n${errors.join('\n')}`);
   console.log(JSON.stringify({base,checks,combinations:(expected.length+1)*options.length*audiences.length*2,errors},null,2));
   await context.close();

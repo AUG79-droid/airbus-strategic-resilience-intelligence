@@ -1,6 +1,6 @@
 # ASRI Case Studio — environmental review (proposed)
 
-Scope: current Case Studio, Design and In-Service. No classic DEMO-60 changes, no change to default route, no deployment.
+Scope: current Case Studio, Design and In-Service. The retired component exercise is no longer exposed in the application or pilot journeys. No deployment.
 
 ## Reference assessment
 
@@ -24,6 +24,6 @@ The optional review expands existing EnvironmentalMethod, with no new journey:
 
 ## Airbus compatibility / status
 
-Airbus public reporting describes lifecycle thinking and LCA for Sentinel programmes. Airbus IPS publicly covers supportability and eco-design. These are evidence of conceptual fit, not of approval under Airbus ADS internal procedures. The current public GitHub main (30 Nov 2026) still includes legacy DEMO-60 code; do not merge until the owner confirms this is the correct base for the current Case Studio.
+Airbus public reporting describes lifecycle thinking and LCA for Sentinel programmes. Airbus IPS publicly covers supportability and eco-design. These are evidence of conceptual fit, not of approval under Airbus ADS internal procedures. The public GitHub main (30 Nov 2026) is the comparison base. The draft removes the retired journey from the active interface; historical domain code remains for calculation regression tests. Verify the current case journeys before deployment.
 
 No proprietary factors, corporate data, internal requirements or credentials added. The app remains an independent, public prototype. Do not enter internal or customer data. A qualified LCA owner should confirm method, scope, data quality, impact factors and communication before use. Engineering/quality/programme and security owners must confirm applicability where required; ASRI does not replace these approvals.

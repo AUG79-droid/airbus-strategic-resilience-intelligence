@@ -11,8 +11,7 @@ try {
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(base+'/?case=demo#/investigate',{waitUntil:'networkidle'});
-  await page.getByTestId('journey-cases').click();
+  await page.goto(base+'/#/investigate',{waitUntil:'networkidle'});
   await page.locator('.cy-preset-grid button').first().click();
   await page.locator('.workspace-tabs button').nth(1).click();
   const capacity=page.getByTestId('repair-capacity');
@@ -36,9 +35,19 @@ try {
   if(!(await options.nth(1).innerText()).includes('6 days'))
     throw Error('FIFO alternative conditional completion is incorrect');
   const env=page.getByTestId('environment-method-review');
-  await env.locator('summary').click();
+  await env.locator(':scope > summary').click();
   await env.locator('.cy-option-definition').nth(0).locator('input[type=number]').fill('10');
   await env.locator('.cy-option-definition').nth(1).locator('input[type=number]').fill('20');
+  for(const id of ['baseline','option-a']){
+    const quality=page.getByTestId('environment-quality-'+id);
+    await quality.locator(':scope > summary').click();
+    await quality.getByLabel('Equivalent service and technical requirement').fill('Qualified service');
+    await quality.getByLabel('Service duration (life, hours, cycles)').fill('2000 hours');
+    await quality.getByLabel('Justified exclusions (state none if applicable)').fill('None');
+    await quality.getByLabel('Rationale / data reference').first().fill('Illustrative source reference');
+    await quality.locator('select').nth(1).selectOption('1');
+    await quality.getByLabel('Environmental study level').selectOption({index:2});
+  }
   await page.locator('.workspace-tabs button').nth(3).click();
   const impact=page.locator('.cy-deep-dive__item--environment');
   await impact.getByText(/Deterministic difference range/).first().waitFor();
@@ -58,6 +67,7 @@ try {
   await download.saveAs(file);
   const raw=JSON.parse(await readFile(file,'utf-8'));
   if(raw.envelopeVersion!==2||raw.caseData.workshopCapacity.length!==2||
+    raw.caseData.environmentalBasis.find(x=>x.optionId==='baseline')?.review?.serviceDuration!=='2000 hours'||
     raw.caseData.environmentalBasis.find(x=>x.optionId==='baseline')?.relativeUncertaintyPercent!==10||
     raw.caseData.environmentalBasis.find(x=>x.optionId==='option-a')?.relativeUncertaintyPercent!==20)
     throw Error('New FIFO and inventory margins were not preserved in checksum case JSON');
